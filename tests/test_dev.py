@@ -27,8 +27,8 @@ async def main():
             await pg.fill('#idev', 'admin'); await pg.press('#idev', 'Enter'); await pg.wait_for_timeout(500)
             ok(await pg.locator('.devcard').count() == 1, f'{name}: con admin entra nella modalità sviluppatore (scheda host)')
             n = await pg.locator('.devg').count()
-            ok(n == 6, f'{name}: elenco di tutti i giochi, spareggio compreso ({n})')
-            for g in ['coco', 'quiz', 'auction', 'geo', 'time', 'bomb']:
+            ok(n == await pg.evaluate('Object.keys(GAMES).length'), f'{name}: elenco di tutti i giochi, spareggio compreso ({n})')
+            for g in ['coco', 'quiz', 'auction', 'geo', 'time', 'feud', 'bomb']:
                 await pg.click(f'.devg[data-g={g}]'); await pg.wait_for_timeout(900)
                 ok(await pg.locator('.gamepick').count() == 1, f'{name}: {g} scelto, compaiono impostazioni e Avvia')
                 if g == 'quiz':

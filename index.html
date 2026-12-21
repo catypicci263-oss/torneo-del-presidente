@@ -333,6 +333,31 @@ details > summary .cnt{font:900 15px var(--font);color:var(--mut)}
 /* ---- toast ---- */
 #toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-10px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;font-weight:800;opacity:0;transition:opacity .2s,transform .25s var(--ease);pointer-events:none;z-index:9999;max-width:calc(100% - 28px);box-shadow:0 5px 0 rgba(0,0,0,.25);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* ---- Family Gay ---- */
+.fteams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:inset 0 -6px 0 var(--c);min-width:0}
+.ft .nm{font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ft b{font:400 26px/1 var(--display)}
+.ft.me .nm::after{content:" (voi)";color:var(--mut);font-weight:800}
+.ft.ctrl{background:var(--c)}
+.fq .qcat{font-weight:900;color:var(--mut);text-transform:uppercase;font-size:13px;letter-spacing:.04em;margin-bottom:6px}
+.fboard{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 14px}
+.fcell{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px;border:3px solid var(--ink);border-radius:14px;background:#2f2672;color:#fff;font-weight:900;text-align:left;font-size:15px;min-width:0}
+.fcell .fn{flex:none;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font:400 15px/1 var(--display)}
+.fcell .fn.big{margin:auto;width:34px;height:34px;font-size:19px;background:#ffc83a}
+.fcell .ftx{flex:1;min-width:0;line-height:1.15}
+.fcell .fp{flex:none;font:400 20px/1 var(--display);background:#ffc83a;color:var(--ink);border-radius:8px;padding:4px 6px;border:2px solid var(--ink)}
+.fcell.open{background:#fff;color:var(--ink);animation:fflip .45s var(--ease)}
+.fcell.late{background:#e9e6f5;color:var(--mut)}.fcell.late .fp{background:#ddd}
+.fcell.hid{background:#4a3fa0}
+.fcell.open.done{background:#c9f2dc}.fcell.open.done .fn{background:#13945a;color:#fff}
+button.fcell{cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+button.fcell:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+@keyframes fflip{0%{transform:rotateX(90deg)}100%{transform:none}}
+.fx3{display:flex;justify-content:center;gap:10px;margin:8px 0}
+.fx3 span{width:46px;height:46px;border-radius:12px;border:3px solid var(--ink);display:grid;place-items:center;background:#fff;color:#ddd}
+.fx3 span.on{background:#e8402a;color:#fff;animation:fflip .35s var(--ease)}.fx3 .ico{width:30px;height:30px;stroke-width:4}
+.btn.fbuzz{font-size:30px;letter-spacing:.04em;min-height:76px}
+@media (max-width:360px){.fboard{grid-template-columns:1fr}}
 /* ---- suoni, reazioni, coriandoli, frasi a chi perde ---- */
 .hapt{position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 #fab{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -1053,6 +1078,7 @@ function fxPlayer(v, prev) {
     if (v.phase === 'reveal' && v.results) { const mine = v.results.find(x => x.me), mx = Math.max(...v.results.map(x => x.pts)); if (mine) r = mine.pts < 0 ? -1 : mine.pts > 0 && mine.pts === mx ? 1 : 0; }
     else if (v.screen === 'coco' && (v.phase === 'result' || v.phase === 'over') && v.winnerName) r = v.iWon ? 1 : v.myPts < 0 ? -1 : 0;
     else if (v.screen === 'quiz' && v.phase === 'rev' && v.result && v.result.me) r = v.result.ok ? 1 : -1;
+    else if (v.screen === 'feud' && v.phase === 'result' && v.myTeam != null) r = v.won === v.myTeam ? 1 : 0;
     if (r) buzz(r > 0 ? BUZZ.win : BUZZ.lose);
   }
   if (v.screen === 'bomb' && v.last && v.last.boom && fxOnce('boom' + v.round)) { SND.boom(); if (v.playing && v.last.name === v.me) buzz(BUZZ.lose); }
@@ -3142,7 +3168,7 @@ function tourEnts(S) {
   if (S.mode === 'teams' && S.teams.length) return S.teams.map((t, i) => ({ id: 'T' + i, name: 'Squadra ' + t.name, short: t.name, color: t.color, team: true, members: t.members.filter(id => S.players[id]) })).filter(e => e.members.length);
   return S.order.filter(id => S.players[id]).map(id => ({ id, name: S.players[id].name, color: S.players[id].color, members: [id] }));
 }
-const entScore = (S, e) => e.members.reduce((s, id) => s + (S.players[id]?.score || 0), 0);
+const entScore = (S, e) => { const G = S.game && GAMES[S.game.type]; return G && G.entScore && e.team ? G.entScore(S, e) : e.members.reduce((s, id) => s + (S.players[id]?.score || 0), 0); };
 const rankOf = (vals, i) => 1 + vals.filter(x => x > vals[i]).length;
 function tourComplete(S) { return tourGames().every(k => S.tour.played.includes(k)); }
 function tourTable(S, pid) {
@@ -3302,13 +3328,312 @@ const Bomb = {
   }
 };
 
+/* ============ Family Gay: il sondaggio a squadre ============
+   Scelte dell'utente (21 dicembre): stesso tipo di gioco del programma TV dei sondaggi, con nome nostro ("Family Gay",
+   scelto dall'utente) e domande nostre. Sempre 2 squadre: quelle del torneo se sono 2, altrimenti le fa una ruota solo per
+   questa partita. Ogni round: sfida col pulsante tra un membro per squadra (a turno), chi vince sceglie gioca o passa, la
+   squadra di turno risponde un membro alla volta, a voce, e decide l'host; con 3 errori l'altra squadra ha una risposta per
+   rubare tutti i punti del round. Punti normali, round scelti dall'host. Domande metà normali e metà spinte.
+   I punti sono inventati, come se avessimo chiesto a 100 italiani (non è un sondaggio vero). */
+const FEUD = [
+  { q: 'Una cosa che porti in spiaggia', a: [['Asciugamano', 30], ['Crema solare', 22], ['Ombrellone', 15], ['Costume', 11], ['Occhiali da sole', 8], ['Un libro', 5]] },
+  { q: 'Un motivo per arrivare in ritardo al lavoro', a: [['Traffico', 34], ['La sveglia non ha suonato', 25], ['Treno o bus in ritardo', 14], ['Non trovavo le chiavi', 9], ['Il cane', 6], ['La pioggia', 5]] },
+  { q: 'Qualcosa che si mangia a Natale', a: [['Panettone', 31], ['Pandoro', 22], ['Tortellini', 13], ['Lasagne', 10], ['Baccalà', 8], ['Torrone', 7]] },
+  { q: 'Una cosa che si fa la domenica mattina', a: [['Dormire', 38], ['Colazione al bar', 18], ['Andare a messa', 12], ['Sport', 10], ['Pulire casa', 8], ['Leggere il giornale', 5]] },
+  { q: 'Un animale che vive in una fattoria', a: [['Mucca', 30], ['Maiale', 22], ['Gallina', 18], ['Cavallo', 12], ['Pecora', 9], ['Capra', 5]] },
+  { q: 'Cosa controlli prima di uscire di casa', a: [['Chiavi', 36], ['Telefono', 25], ['Portafoglio', 18], ['Gas spento', 9], ['Luci spente', 6], ['Allo specchio', 4]] },
+  { q: 'Una scusa per non andare in palestra', a: [['Sono stanco', 33], ['Non ho tempo', 20], ['Piove', 17], ['Mi fa male qualcosa', 12], ['Vado domani', 10], ['Ho mangiato troppo', 5]] },
+  { q: 'Qualcosa che trovi in ogni frigorifero', a: [['Latte', 28], ['Uova', 20], ['Formaggio', 16], ['Burro', 11], ['Acqua', 9], ['Avanzi', 8]] },
+  { q: 'Un regalo di Natale che nessuno vuole', a: [['Calzini', 35], ['Bagnoschiuma', 17], ['Pigiama', 15], ['Profumo scadente', 10], ['Mutande', 9], ['Candela', 7]] },
+  { q: 'Un lavoro che si fa di notte', a: [['Infermiere', 26], ['Barista', 20], ['Guardia giurata', 18], ['Fornaio', 14], ['Tassista', 10], ['Dj', 6]] },
+  { q: 'Cosa fai quando non riesci a dormire', a: [['Guardo il telefono', 38], ['Conto le pecore', 18], ['Bevo una camomilla', 14], ['Guardo la TV', 12], ['Leggo', 9], ['Mi giro nel letto', 5]] },
+  { q: 'Un posto dove si fa la fila', a: [['Posta', 35], ['Supermercato', 24], ['Banca', 12], ['Dal medico', 10], ['Discoteca', 8], ['Bagno', 6]] },
+  { q: 'Una frase che dicono sempre i nonni', a: [['Mangia!', 34], ['Ai miei tempi…', 28], ['Copriti', 14], ['Sei dimagrito', 10], ['Quando ti sposi?', 8], ['Studia', 4]] },
+  { q: 'Un supereroe famoso', a: [['Spider-Man', 30], ['Superman', 24], ['Batman', 20], ['Iron Man', 12], ['Hulk', 7], ['Capitan America', 5]] },
+  { q: 'Qualcosa che si rompe spesso', a: [['Telefono', 30], ['Bicchiere', 22], ['Caricabatterie', 18], ['Ombrello', 12], ['Occhiali', 8], ['Lampadina', 6]] },
+  { q: 'Un cibo che si mangia con le mani', a: [['Pizza', 38], ['Panino', 22], ['Patatine', 15], ['Hamburger', 10], ['Ali di pollo', 6], ['Arancino', 5]] },
+  { q: 'La prima cosa che fai appena sveglio', a: [['Guardo il telefono', 32], ['Vado in bagno', 26], ['Il caffè', 22], ['Spengo la sveglia', 10], ['Mi lavo i denti', 6]] },
+  { q: 'Un motivo per litigare in macchina', a: [['Strada sbagliata', 30], ['La musica', 25], ['Come guida', 20], ["L'aria condizionata", 10], ['Il parcheggio', 8], ['Il ritardo', 4]] },
+  { q: 'Una città italiana da visitare', a: [['Roma', 32], ['Firenze', 25], ['Venezia', 20], ['Napoli', 10], ['Milano', 6], ['Bologna', 4]] },
+  { q: 'Qualcosa che porti in vacanza e non usi mai', a: [['Un libro', 28], ['Il vestito elegante', 22], ['Le scarpe da ginnastica', 15], ['Un costume in più', 12], ['Le medicine', 9], ['La giacca pesante', 7]] },
+  { q: 'Un posto strano dove fare l\u2019amore', a: [['In macchina', 34], ['In spiaggia', 20], ['In ascensore', 12], ['Nel bagno di un locale', 11], ['Al lavoro', 9], ['In camerino', 6]] },
+  { q: 'Una cosa che tua madre non deve trovare nel tuo telefono', a: [['Foto nude', 36], ['Messaggi piccanti', 24], ['La cronologia', 18], ["App d'incontri", 12], ['Video imbarazzanti', 6]] },
+  { q: 'Qualcosa che fai da ubriaco e poi te ne penti', a: [["Scrivere all'ex", 38], ['Vomitare', 18], ['Baciare qualcuno', 15], ['Ballare sul tavolo', 10], ['Spendere troppo', 8], ['Cantare al karaoke', 6]] },
+  { q: 'Una scusa per non fare sesso', a: [['Mal di testa', 40], ['Sono stanco', 25], ['Domani mi alzo presto', 12], ['Ho mangiato troppo', 8], ["C'è la partita", 7], ['Ho il ciclo', 5]] },
+  { q: 'Cosa porti a un primo appuntamento', a: [['Preservativi', 30], ['Profumo', 20], ['Gomme da masticare', 18], ['Fiori', 12], ['Soldi', 10], ['Una scusa per scappare', 5]] },
+  { q: 'Una cosa da non dire mai durante il sesso', a: [["Il nome dell'ex", 45], ['Mamma', 15], ['Già finito?', 14], ['Ops', 10], ['Tutto qui?', 8], ['Quanto manca?', 4]] },
+  { q: 'Qualcosa che si nasconde sotto il letto', a: [['Il vibratore', 26], ['Soldi', 20], ['Riviste porno', 18], ['Polvere', 14], ['Scarpe', 10], ["L'amante", 8]] },
+  { q: 'Un motivo per lasciare il partner', a: [['Tradimento', 42], ['Gelosia', 18], ['Noia', 14], ['È tirchio', 10], ['Russa', 8], ['A letto è scarso', 6]] },
+  { q: 'Una cosa che fai in bagno oltre all\u2019ovvio', a: [['Uso il telefono', 45], ['Leggo', 18], ['Canto', 12], ['Piango', 9], ['Mi nascondo dai parenti', 8], ['Fumo', 6]] },
+  { q: 'Un posto dove non vuoi incontrare i tuoi genitori', a: [['In discoteca', 30], ['In un sexy shop', 28], ["Su un'app d'incontri", 18], ['Su OnlyFans', 12], ['In una spiaggia nudista', 8]] },
+  { q: 'Una frase che dici dopo una sbronza', a: [['Non bevo mai più', 50], ['Cosa ho fatto ieri?', 20], ["Dov'è il mio telefono?", 12], ['Mi scoppia la testa', 10], ['Chi mi ha portato a casa?', 5]] },
+  { q: 'Una cosa che si fa nudi, oltre alla doccia', a: [['Sesso', 32], ['Dormire', 30], ['Prendere il sole', 15], ['Il bagno al mare', 10], ['Girare per casa', 9]] },
+  { q: 'Un lavoro sexy', a: [['Pompiere', 32], ['Infermiera', 18], ['Bagnino', 14], ['Poliziotto', 12], ['Personal trainer', 10], ['Spogliarellista', 8]] },
+  { q: 'Qualcosa che trovi nel cassetto del comodino', a: [['Preservativi', 35], ['Caricabatterie', 20], ['Medicine', 15], ['Fazzoletti', 12], ['Lubrificante', 10], ['Occhiali', 5]] },
+  { q: 'Un posto dove è terribile scappare in bagno', a: [['In autostrada', 30], ['In aereo', 20], ['A un appuntamento', 18], ['A un matrimonio', 12], ['In treno', 10], ['In spiaggia', 6]] },
+  { q: 'Cosa fai quando sei da solo in casa', a: [['Giro in mutande', 32], ['Canto a squarciagola', 20], ['Guardo porno', 18], ['Mangio schifezze', 15], ['Ballo', 8], ['Dormo', 5]] },
+  { q: 'Cosa fai se mandi per sbaglio un messaggio piccante a tua madre', a: [['Lo cancello', 40], ['Dico che mi hanno rubato il telefono', 22], ['Cambio paese', 12], ['Mi fingo morto', 10], ['La blocco', 8], ['Dico che era uno scherzo', 6]] },
+  { q: 'Una cosa che si fa a un addio al celibato', a: [['Bere', 36], ['La spogliarellista', 25], ['Vestiti ridicoli', 14], ['Discoteca', 10], ['Vomitare', 7], ['Pentirsene', 4]] },
+  { q: 'Un segno che la serata è stata epica', a: [['Mal di testa', 28], ['Non ricordo niente', 25], ['Telefono perso', 15], ['Lividi', 12], ["Mi sveglio a casa d'altri", 10], ['Messaggi imbarazzanti', 6]] },
+  { q: 'Una bugia che si dice a letto', a: [['Sei il migliore', 38], ['Non mi era mai successo', 25], ['Di solito duro di più', 14], ['Mi è piaciuto tantissimo', 12], ['Era la prima volta', 6]] }
+];
+const FEUD_ROUNDS = [3, 4, 5, 6, 8];
+const Feud = {
+  id: 'feud', name: 'Family Gay', short: 'Family Gay', icon: 'users', color: '#ff7ac8', desc: 'Due squadre indovinano le risposte più date nel sondaggio', min: 2, ready: true, noScores: true,
+  start(S) {
+    clearTimeout(H.feudT);
+    const g = S.game = { type: 'feud', phase: 'teams', teams: TEAMS.slice(0, 2).map(t => ({ name: t.name, color: t.color, members: [] })), score: [0, 0], round: 0,
+      rounds: S.settings.feudRounds || 5, deck: shuffle(FEUD.map((x, i) => i)), q: null, open: [], pot: 0, strikes: 0, ctrl: null, face: null, rot: [0, 0], turn: [0, 0],
+      cur: null, chooser: null, won: null, how: '', spin: null, wq: shuffle(activeIds(S)), wrot: 0, luckUsed: {} };
+    /* torneo a 2 squadre: si usano quelle; altrimenti la ruota fa 2 squadre solo per questa partita */
+    if (S.mode === 'teams' && S.teams.length === 2) {
+      S.teams.forEach((t, i) => Object.assign(g.teams[i], { name: t.name, color: t.color, members: t.members.filter(id => S.players[id]) }));
+      g.fixed = true; Feud.newRound(S);
+    }
+  },
+  /* ---- ruota delle squadre (ogni giocatore nella squadra con meno membri) ---- */
+  spinNext(S) {
+    const g = S.game; if (!g || g.type !== 'feud' || g.phase !== 'teams') return;
+    const left = g.wq.filter(id => S.players[id] && Feud.teamOf(g, id) == null);
+    if (!left.length) { Feud.newRound(S); commit(); return; }
+    const pid = left[0], items = [];
+    for (let r = 0; r < 4; r++) for (let t = 0; t < 2; t++) items.push({ label: g.teams[t].name, color: g.teams[t].color, t });
+    const min = Math.min(g.teams[0].members.length, g.teams[1].members.length), ok = items.map((x, i) => i).filter(i => g.teams[items[i].t].members.length === min);
+    const win = ok[Math.random() * ok.length | 0], dur = 3000;
+    g.spin = { id: rid(), items, win, pid, team: items[win].t, from: g.wrot, to: wheelTarget(items.length, win, g.wrot), dur, startedAt: Date.now(), landed: false };
+    commit();
+    clearTimeout(H.feudT); H.feudT = setTimeout(() => Feud.landed(H.S), dur + 120);
+  },
+  landed(S) {
+    const g = S && S.game; if (!g || g.type !== 'feud' || !g.spin || g.spin.landed) return;
+    const sp = g.spin; sp.landed = true; g.wrot = sp.to % 360;
+    if (S.players[sp.pid] && Feud.teamOf(g, sp.pid) == null) g.teams[sp.team].members.push(sp.pid);
+    commit();
+    H.feudT = setTimeout(() => Feud.spinNext(H.S), 1300);
+  },
+  skipDraw(S) {
+    const g = S.game; clearTimeout(H.feudT);
+    if (g.spin && !g.spin.landed && S.players[g.spin.pid] && Feud.teamOf(g, g.spin.pid) == null) g.teams[g.spin.team].members.push(g.spin.pid);
+    for (const id of shuffle(g.wq.filter(id => S.players[id] && Feud.teamOf(g, id) == null))) g.teams[g.teams[0].members.length <= g.teams[1].members.length ? 0 : 1].members.push(id);
+    Feud.newRound(S);
+  },
+  teamOf(g, id) { const i = g.teams.findIndex(t => t.members.includes(id)); return i < 0 ? null : i; },
+  /* prossimo membro connesso della squadra t, a rotazione (key: 'rot' per la sfida, 'turn' per le risposte) */
+  nextOf(S, t, key) {
+    const g = S.game, m = g.teams[t].members.filter(id => S.players[id]);
+    for (let k = 0; k < m.length; k++) { const i = (g[key][t] + k) % m.length, id = m[i]; if (S.players[id].connected) { g[key][t] = i + 1; return id; } }
+    return null;
+  },
+  newRound(S) {
+    const g = S.game; clearTimeout(H.feudT);
+    g.spin = null; g.round++;
+    if (!g.deck.length) g.deck = shuffle(FEUD.map((x, i) => i));
+    g.q = g.deck.pop(); g.open = []; g.pot = 0; g.strikes = 0; g.ctrl = null; g.won = null; g.how = ''; g.cur = null; g.chooser = null;
+    Feud.newFace(S);
+  },
+  newFace(S) {
+    const g = S.game, p = [Feud.nextOf(S, 0, 'rot'), Feud.nextOf(S, 1, 'rot')];
+    g.phase = 'face'; g.face = { p, buzz: null, who: null, first: null };
+    if (!p[0] !== !p[1]) { g.face.buzz = g.face.who = p[0] || p[1]; }   /* una squadra senza nessuno connesso: risponde l'altra */
+  },
+  reveal(g, i) { const A = FEUD[g.q].a; if (i < 0 || i >= A.length || g.open.includes(i)) return false; g.open.push(i); g.pot += A[i][1]; return true; },
+  winFace(S, t) { const g = S.game; g.won = t; g.chooser = g.face.p[t]; g.phase = 'choose'; },
+  choose(S, play) {
+    const g = S.game; if (g.phase !== 'choose') return;
+    g.ctrl = play ? g.won : 1 - g.won; g.phase = 'play'; g.strikes = 0; g.cur = Feud.nextOf(S, g.ctrl, 'turn');
+    if (!g.cur) { g.phase = 'steal'; }
+  },
+  award(S, t, how) {
+    const g = S.game; g.score[t] += g.pot; g.won = t; g.how = how; g.potWon = g.pot; g.phase = 'result';
+    Feud.syncScores(S);
+    roastRound(S, Object.fromEntries(activeIds(S).map(id => [id, Feud.teamOf(g, id) === t ? g.pot : 0])));
+  },
+  /* i punti di ogni giocatore sono quelli della sua squadra (per la barra e per il torneo) */
+  syncScores(S) { const g = S.game; g.teams.forEach((t, i) => t.members.forEach(id => { if (S.players[id]) S.players[id].score = g.score[i]; })); },
+  /* torneo a squadre: la squadra del torneo vale la media dei suoi membri (ognuno ha i punti della sua squadra di questa partita) */
+  entScore(S, e) { const m = e.members.filter(id => S.players[id]); return m.length ? Math.round(m.reduce((s, id) => s + S.players[id].score, 0) / m.length) : 0; },
+  onAction(S, pid, a) {
+    const g = S.game;
+    if (a.type === 'buzz' && g.phase === 'face' && !g.face.buzz && g.face.p.includes(pid)) { g.face.buzz = g.face.who = pid; }
+    else if (a.type === 'choose' && g.phase === 'choose' && pid === g.chooser) Feud.choose(S, !!a.play);
+  },
+  /* l'host decide: risposta i del tabellone (i = -1: sbagliata) */
+  answer(S, i) {
+    const g = S.game, A = FEUD[g.q].a;
+    if (i >= 0 && (i >= A.length || g.open.includes(i))) return;
+    if (g.phase === 'face') {
+      const f = g.face; if (!f.who) return;
+      const t = Feud.teamOf(g, f.who); if (t == null) return;
+      if (i >= 0) Feud.reveal(g, i);
+      if (!f.first) {
+        if (i === 0) return Feud.winFace(S, t);
+        f.first = { t, i };
+        f.who = f.p[1 - t];
+        if (!f.who) { if (i >= 0) Feud.winFace(S, t); else Feud.newFace(S); }
+      } else {
+        const a0 = f.first;
+        if (i >= 0 && (a0.i < 0 || i < a0.i)) Feud.winFace(S, t);
+        else if (a0.i >= 0) Feud.winFace(S, a0.t);
+        else Feud.newFace(S);   /* tutti e due sbagliano: nuova sfida con i due membri dopo */
+      }
+      if (g.phase === 'face' || g.phase === 'choose') { if (g.open.length === A.length) Feud.award(S, g.won != null ? g.won : t, 'all'); }
+    } else if (g.phase === 'play') {
+      if (i >= 0) { Feud.reveal(g, i); if (g.open.length === A.length) return Feud.award(S, g.ctrl, 'all'); }
+      else if (++g.strikes >= 3) { g.phase = 'steal'; g.cur = null; return; }
+      g.cur = Feud.nextOf(S, g.ctrl, 'turn');
+    } else if (g.phase === 'steal') {
+      if (i >= 0) { Feud.reveal(g, i); Feud.award(S, 1 - g.ctrl, 'steal'); }
+      else Feud.award(S, g.ctrl, 'defend');
+    }
+  },
+  hostAction(S, a, d) {
+    const g = S.game;
+    if (a === 'spin' && g.phase === 'teams' && !g.spin) Feud.spinNext(S);
+    else if (a === 'skipdraw' && g.phase === 'teams') Feud.skipDraw(S);
+    else if (a === 'fbuzz' && g.phase === 'face' && !g.face.buzz) { const id = g.face.p[+d.t]; if (id) g.face.buzz = g.face.who = id; }
+    else if (a === 'ans') Feud.answer(S, +d.i);
+    else if (a === 'miss') Feud.answer(S, -1);
+    else if (a === 'play' || a === 'pass') Feud.choose(S, a === 'play');
+    else if (a === 'newq' && g.phase === 'face' && !g.open.length) { if (!g.deck.length) g.deck = shuffle(FEUD.map((x, i) => i)); g.q = g.deck.pop(); }
+    else if (a === 'next' && g.phase === 'result') { if (g.round < g.rounds) Feud.newRound(S); else g.phase = 'over'; }
+    else if (a === 'again') { resetScores(S); Feud.start(S); }
+  },
+  onJoin(S, pid) {
+    const g = S.game;
+    if (g.phase === 'teams') { if (!g.wq.includes(pid)) g.wq.push(pid); return; }
+    if (Feud.teamOf(g, pid) == null) { g.teams[g.teams[0].members.length <= g.teams[1].members.length ? 0 : 1].members.push(pid); Feud.syncScores(S); }
+  },
+  onLeave(S, pid) {
+    const g = S.game;
+    if (g.phase === 'play' && g.cur === pid) g.cur = Feud.nextOf(S, g.ctrl, 'turn') || g.cur;
+  },
+  onKick(S, pid) {
+    const g = S.game; g.teams.forEach(t => t.members = t.members.filter(x => x !== pid)); g.wq = g.wq.filter(x => x !== pid);
+    if (g.phase === 'face' && g.face.p.includes(pid)) Feud.newFace(S);
+    if (g.phase === 'choose' && g.chooser === pid) g.chooser = g.teams[g.won].members.find(id => S.players[id]) || null;
+    if (g.phase === 'play' && g.cur === pid) g.cur = Feud.nextOf(S, g.ctrl, 'turn');
+  },
+  view(S, pid) {
+    const g = S.game, nm = id => S.players[id]?.name || '?', my = Feud.teamOf(g, pid);
+    const v = { screen: 'feud', phase: g.phase, round: g.round, rounds: g.rounds, myTeam: my, done: false, fixed: !!g.fixed,
+      fteams: g.teams.map((t, i) => ({ name: t.name, color: t.color, score: g.score[i], me: i === my, members: t.members.filter(id => S.players[id]).map(id => ({ name: nm(id), color: S.players[id].color, me: id === pid })) })) };
+    if (g.phase === 'teams') {
+      const sp = g.spin;
+      v.spin = sp ? { id: sp.id, items: sp.items, from: sp.from, to: sp.to, dur: sp.dur, age: Date.now() - sp.startedAt, landed: sp.landed, name: nm(sp.pid), team: sp.team } : null;
+      v.waiting = g.wq.filter(id => S.players[id] && Feud.teamOf(g, id) == null).length;
+      return v;
+    }
+    if (g.phase === 'over') v.fstand = Feud.stand(S, pid);
+    if (g.q == null) return v;
+    const Q = FEUD[g.q], all = g.phase === 'result' || g.phase === 'over';
+    /* le risposte non ancora trovate non arrivano ai giocatori (solo il numero), finché il round non è finito */
+    v.q = Q.q; v.board = Q.a.map((a, i) => g.open.includes(i) ? { n: i + 1, t: a[0], p: a[1] } : all ? { n: i + 1, t: a[0], p: a[1], late: true } : { n: i + 1 });
+    v.pot = g.pot; v.strikes = g.strikes; v.ctrl = g.ctrl;
+    if (g.phase === 'face') { const f = g.face; v.face = f.p.map(id => id ? nm(id) : '—'); v.buzz = f.buzz ? nm(f.buzz) : null; v.who = f.who ? nm(f.who) : null; v.canBuzz = !f.buzz && f.p.includes(pid); v.isWho = f.who === pid; }
+    if (g.phase === 'choose') { v.chooser = nm(g.chooser); v.isChooser = pid === g.chooser; v.won = g.won; }
+    if (g.phase === 'play') { v.cur = nm(g.cur); v.isCur = pid === g.cur; }
+    if (all) { v.won = g.won; v.how = g.how; v.potWon = g.potWon || 0; }
+    return v;
+  },
+  stand(S, pid) {
+    const g = S.game;
+    return g.teams.map((t, i) => ({ name: 'Squadra ' + t.name, short: t.name, color: t.color, score: g.score[i], team: true, me: t.members.includes(pid), members: t.members.filter(id => S.players[id]).map(id => S.players[id].name) })).sort((a, b) => b.score - a.score);
+  },
+  /* ---- disegno ---- */
+  bar(v) {
+    return `<div class="fteams">` + v.fteams.map((t, i) => `<div class="ft ${t.me ? 'me' : ''} ${v.ctrl === i && v.phase !== 'result' && v.phase !== 'over' ? 'ctrl' : ''}" style="--c:${t.color}"><span class="nm">${esc(t.name)}</span><b>${t.score}</b></div>`).join('') + `</div>`;
+  },
+  head(v) {
+    return `<div class="topbar"><span class="pill">${I('users')}Round ${v.round} di ${v.rounds}</span>${v.pot != null && v.phase !== 'teams' ? `<span class="pill">In palio <b>&nbsp;${v.pot}</b></span>` : ''}</div>` + Feud.bar(v);
+  },
+  boardHTML(v, host, S) {
+    const g = host ? S.game : null, A = host ? FEUD[g.q].a : null, act = host && ((g.phase === 'face' && g.face.who) || g.phase === 'play' || g.phase === 'steal');
+    const cells = (host ? A.map((a, i) => ({ n: i + 1, t: a[0], p: a[1], open: g.open.includes(i), late: !g.open.includes(i) && (g.phase === 'result' || g.phase === 'over') })) : v.board.map(c => Object.assign({ open: c.t != null && !c.late }, c)));
+    return `<div class="fboard">` + cells.map((c, i) => {
+      const inner = c.t != null && (c.open || c.late || host) ? `<span class="fn">${c.n}</span><span class="ftx">${esc(c.t)}</span><b class="fp">${c.p}</b>` : `<span class="fn big">${c.n}</span>`;
+      if (host && act && !c.open) return `<button class="fcell host" data-act="hg" data-a="ans" data-i="${i}">${inner}</button>`;
+      return `<div class="fcell ${c.open ? 'open' : ''} ${host && c.open ? 'done' : ''} ${c.late ? 'late' : ''} ${host && !c.open && !c.late ? 'hid' : ''}">${inner}</div>`;
+    }).join('') + `</div>`;
+  },
+  strikesHTML(n) { return n ? `<div class="fx3">` + Array.from({ length: 3 }, (x, i) => `<span class="${i < n ? 'on' : ''}">${I('x')}</span>`).join('') + `</div>` : ''; },
+  teamsDrawHTML(v, host) {
+    let h = '';
+    if (v.spin) {
+      const sp = v.spin, t = v.fteams[sp.team];
+      h += `<div class="card"><h2 class="center">Si formano le squadre</h2>${wheelSVG(sp.items)}<div class="wheel-label ${sp.landed ? 'hit' : ''}" aria-live="polite">${sp.landed ? `<div class="who">${esc(sp.name)}</div><div class="sub"><span class="tbadge" style="--c:${t.color}">Squadra ${esc(t.name)}</span></div>` : `<div class="who">Dove va ${esc(sp.name)}?</div><div class="sub">La ruota gira…</div>`}</div>`
+        + (host ? `<div class="btns"><button class="btn ghost" data-act="hg" data-a="skipdraw">Salta l'animazione</button></div>` : '') + `</div>`;
+    } else {
+      h += `<div class="card"><h2>Family Gay</h2><p class="muted">Si gioca in due squadre. La ruota le forma solo per questa partita: per il torneo ognuno prende i punti della sua squadra.</p>`
+        + (host ? `<button class="btn alt big" data-act="hg" data-a="spin">${I('wheel')}Gira la ruota delle squadre</button>` : `<div class="hint center">Aspetta che l'host giri la ruota</div>`) + `</div>`;
+    }
+    return h + teamsBoxes(v.fteams.map(t => Object.assign({}, t, { score: null })), false);
+  },
+  stageHTML(v) { return `<div class="qcard fq"><div class="qcat">Abbiamo chiesto a 100 italiani</div><div class="qtext">${esc(v.q)}</div></div>`; },
+  resultText(v) {
+    const t = v.fteams[v.won];
+    return `<div class="winner">${I('trophy')}<span>${v.how === 'steal' ? 'Rubati! ' : ''}${esc(t ? 'Squadra ' + t.name : '')} +${v.potWon}</span></div>`;
+  },
+  playerHTML(v) {
+    if (v.phase === 'teams') return Feud.head(v) + Feud.teamsDrawHTML(v, false);
+    if (v.phase === 'over') return Feud.bar(v) + finalHTML(v.fstand) + `<div class="hint center">Aspetta l'host per il prossimo gioco</div>`;
+    let h = Feud.head(v) + Feud.stageHTML(v), sticky = '';
+    const tn = i => v.fteams[i] ? esc(v.fteams[i].name) : '';
+    if (v.phase === 'face') {
+      if (v.canBuzz) { h += `<div class="notice judge">${I('signal')}<span><b>Sfida!</b> ${esc(v.face[0])} contro ${esc(v.face[1])}: premi prima dell'altro!</span></div>`; sticky = `<button class="btn big sticky danger fbuzz" data-act="fbuzz">PREMI!</button>`; }
+      else if (v.who) h += `<div class="notice ${v.isWho ? 'judge big-notice' : ''}">${I('signal')}<span>${v.isWho ? '<b>Tocca a te!</b> Di\' la risposta ad alta voce.' : `Risponde <b>${esc(v.who)}</b>`}</span></div>`;
+      else h += `<div class="notice">${I('signal')}<span>Sfida: <b>${esc(v.face[0])}</b> contro <b>${esc(v.face[1])}</b>. Chi preme prima risponde.</span></div>`;
+    } else if (v.phase === 'choose') {
+      if (v.isChooser) { h += `<div class="notice judge">${I('star')}<span><b>Hai vinto la sfida!</b> Con la tua squadra: giocate o passate il tabellone all'altra squadra?</span></div><div class="btns two"><button class="btn ok big" data-act="fchoose" data-p="1">Gioca</button><button class="btn ghost big" data-act="fchoose" data-p="0">Passa</button></div>`; }
+      else h += `<div class="notice">${I('star')}<span><b>${esc(v.chooser)}</b> ha vinto la sfida: sceglie se giocare o passare.</span></div>`;
+    } else if (v.phase === 'play') {
+      h += `<div class="notice ${v.isCur ? 'judge big-notice' : ''}">${I('signal')}<span>${v.isCur ? '<b>Tocca a te!</b> Di\' una risposta ad alta voce.' : `Gioca la squadra <b>${tn(v.ctrl)}</b>: risponde <b>${esc(v.cur)}</b>`}</span></div>`;
+    } else if (v.phase === 'steal') {
+      const mine = v.myTeam === 1 - v.ctrl;
+      h += `<div class="notice ${mine ? 'judge big-notice' : 'warn'}">${I('alert')}<span>${mine ? '<b>Potete rubare!</b> Decidete insieme una risposta e ditela ad alta voce: se c\'è, i punti sono vostri.' : `La squadra <b>${tn(1 - v.ctrl)}</b> prova a rubare i punti con una risposta.`}</span></div>`;
+    } else if (v.phase === 'result') {
+      h += Feud.resultText(v);
+    }
+    h += Feud.strikesHTML(v.strikes) + Feud.boardHTML(v, false);
+    if (v.phase === 'result') h += `<div class="hint center">Aspetta l'host per il prossimo round</div>`;
+    return h + sticky;
+  },
+  hostHTML(S) {
+    const g = S.game, v = Feud.view(S, null), nm = id => S.players[id]?.name || '?';
+    if (g.phase === 'teams') return Feud.head(v) + Feud.teamsDrawHTML(v, true);
+    if (g.phase === 'over') return Feud.bar(v) + finalHTML(v.fstand) + overButtons();
+    let h = Feud.head(v) + Feud.stageHTML(v);
+    const tn = i => esc(g.teams[i].name), miss = `<button class="btn danger big" data-act="hg" data-a="miss">${I('x')}Sbagliata</button>`;
+    if (g.phase === 'face') {
+      const f = g.face;
+      if (!f.buzz) h += `<div class="notice judge">${I('signal')}<span>Leggi la domanda. Sfida: <b>${esc(nm(f.p[0]))}</b> (${tn(0)}) contro <b>${esc(nm(f.p[1]))}</b> (${tn(1)}). Aspetto chi preme prima.</span></div>`
+        + `<div class="btns two"><button class="btn ghost" data-act="hg" data-a="fbuzz" data-t="0">Ha premuto ${esc(nm(f.p[0]))}</button><button class="btn ghost" data-act="hg" data-a="fbuzz" data-t="1">Ha premuto ${esc(nm(f.p[1]))}</button></div>`
+        + (g.open.length ? '' : `<div class="btns"><button class="btn ghost" data-act="hg" data-a="newq">Cambia domanda</button></div>`);
+      else h += `<div class="notice judge">${I('signal')}<span>Risponde <b>${esc(nm(f.who))}</b> (${tn(Feud.teamOf(g, f.who))})${f.first ? ': deve battere la risposta di prima' : ''}. Tocca la risposta che ha detto, oppure Sbagliata.</span></div>`;
+    } else if (g.phase === 'choose') {
+      h += `<div class="notice judge">${I('star')}<span><b>${esc(nm(g.chooser))}</b> (${tn(g.won)}) ha vinto la sfida e sceglie sul suo telefono. Se serve, scegli tu:</span></div><div class="btns two"><button class="btn ok" data-act="hg" data-a="play">Gioca ${tn(g.won)}</button><button class="btn ghost" data-act="hg" data-a="pass">Passa a ${tn(1 - g.won)}</button></div>`;
+    } else if (g.phase === 'play') {
+      h += `<div class="notice judge">${I('signal')}<span>Gioca ${tn(g.ctrl)}: risponde <b>${esc(nm(g.cur))}</b>. Tocca la risposta, oppure Sbagliata (${g.strikes} errori su 3).</span></div>`;
+    } else if (g.phase === 'steal') {
+      h += `<div class="notice warn">${I('alert')}<span>3 errori! <b>${tn(1 - g.ctrl)}</b> può rubare ${g.pot} punti con una sola risposta. Giusta: tocca la risposta. Sbagliata: i punti vanno a ${tn(g.ctrl)}.</span></div>`;
+    } else if (g.phase === 'result') {
+      h += Feud.resultText(v);
+    }
+    h += Feud.strikesHTML(g.strikes) + Feud.boardHTML(v, true, S);
+    if ((g.phase === 'face' && g.face.who) || g.phase === 'play' || g.phase === 'steal') h += `<div class="btns">${miss}</div>`;
+    if (g.phase === 'result') h += `<button class="btn big" data-act="hg" data-a="next">${g.round < g.rounds ? 'Prossimo round ' + I('next') : 'Classifica finale'}</button>`;
+    return h;
+  },
+  mount(v) { if (v.phase === 'teams' && v.spin) animateWheel(v.spin, v.spin.landed ? v.spin.dur : Date.now() - (P.spins[v.spin.id] || Date.now() - (v.spin.age || 0))); },
+  hostMount(S) { const g = S.game; if (g.phase === 'teams' && g.spin) animateWheel(g.spin, g.spin.landed ? g.spin.dur : Date.now() - g.spin.startedAt); }
+};
+
 /* ============ Registro giochi ============ */
-const GAMES = { coco: Coco, quiz: Quiz, auction: Auction, geo: Geo, time: Time, bomb: Bomb };
+const GAMES = { coco: Coco, quiz: Quiz, auction: Auction, geo: Geo, time: Time, feud: Feud, bomb: Bomb };
 
 /* ============ HOST ============ */
 let H = null; // {peer, conns: Map, S, code, sel}
 let TEST = null; // modalità prova: {tab:'me'|'host', bot:{}} — host e giocatore sullo stesso telefono, più i bot
-const DEFAULT_SETTINGS = { cocoTarget: 5, handSize: 7, auctionRounds: 10, auctionTimer: 45, quizCats: 4, quizSel: [], geoRounds: 5, geoTimer: 120, geoZone: 'world', geoMode: 'sv', timeRounds: 8, timeTimer: 45, luck: 3, bombLives: 2, bombTeam: 'all' };
+const DEFAULT_SETTINGS = { cocoTarget: 5, handSize: 7, auctionRounds: 10, auctionTimer: 45, quizCats: 4, quizSel: [], geoRounds: 5, geoTimer: 120, geoZone: 'world', geoMode: 'sv', timeRounds: 8, timeTimer: 45, luck: 3, bombLives: 2, bombTeam: 'all', feudRounds: 5 };
 const freshState = () => ({ players: {}, order: [], kicked: [], game: null, mode: 'ffa', nTeams: 2, teams: [], draw: null, drawn: false, colorN: 0, tour: freshTour(), settings: Object.assign({}, DEFAULT_SETTINGS) });
 const activeIds = S => S.order.filter(id => S.players[id] && S.players[id].connected);
 
@@ -3600,6 +3925,8 @@ function gameSettings(S) {
       + `<div class="hint">In un torneo vero si gioca solo come spareggio tra i primi a pari punti; qui giocano tutti.</div>`;
     case 'coco': return selectHTML('target', S.mode === 'teams' ? 'Punti per vincere (della squadra)' : 'Punti per vincere', [3, 5, 7, 10].map(n => [n, n]), s.cocoTarget);
     case 'quiz': return quizCatsHTML(S);
+    case 'feud': return selectHTML('feudRounds', 'Numero di round', FEUD_ROUNDS.map(n => [n, n]), s.feudRounds)
+      + `<div class="hint">${S.mode === 'teams' && S.teams.length === 2 ? 'Si gioca con le vostre 2 squadre.' : 'Si gioca in 2 squadre: le fa la ruota solo per questa partita.'} A ogni round sfida col pulsante, poi gioca o passa; con 3 errori l'altra squadra può rubare i punti. Le risposte si dicono a voce e decide l'host.</div>`;
     case 'auction': return selectHTML('auctionRounds', 'Numero di opere (round)', ROUND_OPTS(ARTS.length, [5, 8, 10, 15, 20]).map(n => [n, n === ARTS.length ? n + ' (tutte)' : n]), s.auctionRounds)
       + selectHTML('auctionTimer', "Tempo per fare l'offerta", TIMER_OPTS, s.auctionTimer)
       + `<div class="hint">Più ci si avvicina al prezzo, più punti: 3 al primo, 2 al secondo, 1 al terzo, +2 se si sbaglia di meno del 10%.</div>`;
@@ -3757,7 +4084,7 @@ function wheelFocus(spin, wrapSel) {
 
 /* ============ GIOCATORE ============ */
 /* versione della pagina: l'host la manda a tutti; chi ne ha una diversa (pagina vecchia rimasta salvata) vede un avviso */
-const VERSION = '2026-12-21.7';
+const VERSION = '2026-12-21.8';
 async function reloadFresh() {
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
@@ -3806,7 +4133,7 @@ function playerOnMsg(m) {
       const key = v.screen + '|' + (v.round || v.n || '') + '|' + (v.phase || '');
       if (key !== P.selKey) { P.selKey = key; P.sel = null; P.picks = []; P.svMoved = false; P.mapOpen = false; P.risk = false; P.pin = null; if (v.phase === 'guess') P.draft = ''; }
       P.deadline = v.left != null ? Date.now() + v.left * 1000 : null;
-      for (const sp of [v.draw && v.draw.spin, v.gspin]) if (sp && !P.spins[sp.id]) P.spins[sp.id] = Date.now() - (sp.age || 0);
+      for (const sp of [v.draw && v.draw.spin, v.gspin, v.screen === 'feud' && v.spin]) if (sp && !P.spins[sp.id]) P.spins[sp.id] = Date.now() - (sp.age || 0);
       renderPlayer();
     } else if (m.t === 'kicked') { P.kicked = true; renderPlayer(); }
 }
@@ -3853,7 +4180,7 @@ function renderPlayer() {
   if (rkey === P.rkey && !P.status && M && M.patch && M.patch(v)) { const sc = $app.querySelector('.scores'); if (sc) sc.innerHTML = scoresInner(v); return; }
   P.rkey = rkey;
   if (v.screen === 'lobby') h += lobbyHTML(v);
-  else if (M && M.playerHTML) { h += M.playerHTML(v); if (v.phase === 'over' && !M.tiebreak) h += tourAfterGameHTML(v.tour); if (!M.tiebreak) h += `<div class="scores">${scoresInner(v)}</div>`; }
+  else if (M && M.playerHTML) { h += M.playerHTML(v); if (v.phase === 'over' && !M.tiebreak) h += tourAfterGameHTML(v.tour); if (!M.tiebreak && !M.noScores) h += `<div class="scores">${scoresInner(v)}</div>`; }
   $app.innerHTML = h;
   splitStage($app); upgradeImgs($app);
   document.body.classList.toggle('has-sticky', !!$app.querySelector('.sticky'));
@@ -3942,9 +4269,10 @@ function myTurn(v) {
   if (v.screen === 'coco') return v.phase === 'play' && !v.done;
   if (v.screen === 'quiz') return v.isPicker && (v.phase === 'pick' || v.phase === 'q');
   if (v.screen === 'bomb') return v.isHolder && v.phase === 'play';
+  if (v.screen === 'feud') return !!(v.canBuzz || v.isChooser || v.isCur || v.isWho);
   return v.phase === 'guess' && !v.done;
 }
-function hostTurn() { const g = H.S.game; return !!g && (['result', 'reveal', 'rev', 'over', 'error'].includes(g.phase) || (g.type === 'quiz' && (g.phase === 'q' || g.phase === 'pick')) || (g.type === 'coco' && g.phase === 'judge')); }
+function hostTurn() { const g = H.S.game; return !!g && (['result', 'reveal', 'rev', 'over', 'error'].includes(g.phase) || (g.type === 'quiz' && (g.phase === 'q' || g.phase === 'pick')) || (g.type === 'coco' && g.phase === 'judge') || (g.type === 'feud' && (g.phase === 'play' || g.phase === 'steal' || (g.phase === 'face' && !!g.face.who) || (g.phase === 'teams' && !g.spin)))); }
 function renderTabs() {
   const b = document.getElementById('tbar');
   if (!TEST) { b.hidden = true; b.innerHTML = ''; return; }
@@ -3967,6 +4295,11 @@ function botMove(S, id) {
   const wait = (a, b) => (a + r() * (b - a)) * 1000;
   const fit = ms => g.deadline ? Math.max(200, Math.min(ms, g.deadline - Date.now() - 1500)) : ms;
   const pickOne = arr => arr[r() * arr.length | 0];
+  if (g.type === 'feud') {
+    if (g.phase === 'face' && !g.face.buzz && g.face.p.includes(id)) return { key: 'f' + g.round + 'b' + g.face.p.join(), wait: wait(1, 4), act: { type: 'buzz' } };
+    if (g.phase === 'choose' && g.chooser === id) return { key: 'f' + g.round + 'c', wait: wait(1.5, 3), act: { type: 'choose', play: r() < 0.8 } };
+    return null;
+  }
   if (g.type === 'coco') {
     const h = g.hands[id] || [];
     if (g.phase === 'play' && !g.subs[id] && h.length) return { key: 'c' + g.round + 'p', wait: wait(2, 6), act: { type: 'submit', cards: shuffle(h).slice(0, cocoNeed(g.black)), risk: luck() } };
@@ -4080,6 +4413,8 @@ const ACT = {
   tbstart: () => { const S = H.S; if (!tourComplete(S) || S.tour.champion || tourLeaders(S).length < 2) return; Bomb.start(S); commit(); },
   bsend: () => { const i = document.getElementById('bword'); if (!i || !i.value.trim()) return; sendAct({ type: 'word', w: i.value }); i.focus(); },
   hg: d => { GAMES[H.S.game.type].hostAction(H.S, d.a, d); commit(); },
+  fbuzz: () => sendAct({ type: 'buzz' }),
+  fchoose: d => sendAct({ type: 'choose', play: d.p === '1' }),
   fab: () => { const f = document.getElementById('fab'); f.classList.toggle('open'); fxAudio(); },
   react: d => { sendReact(d.k); document.getElementById('fab').classList.remove('open'); },
   sndtoggle: () => { FX.on = !FX.on; sset('ph_snd', FX.on ? '1' : '0'); const f = document.getElementById('fab'); f.innerHTML = fabHTML(); f.classList.add('open'); if (FX.on) { fxAudio(); buzz([40]); } toast(FX.on ? 'Suoni e vibrazioni accesi' : 'Suoni e vibrazioni spenti'); },

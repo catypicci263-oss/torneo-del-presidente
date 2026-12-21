@@ -46,7 +46,7 @@ async def main():
         await st("H.S.settings.quizSel = ['Storia', 'Videogiochi', 'Calcio']")
         ids = await st('H.S.order')  # Anna, Gino, Pina, Tito
         # punteggi per gioco: (Anna, Gino, Pina, Tito) -> alla fine Anna e Gino pari in testa
-        plan = [(9, 5, 1, 0), (2, 8, 5, 5), (7, 3, 1, 0), (5, 5, 1, 0), (5, 4, 1, 0)]
+        plan = [(9, 5, 1, 0), (2, 8, 5, 5), (7, 3, 1, 0), (5, 5, 1, 0), (5, 4, 1, 0), (3, 3, 1, 0)]
         expected = {i: 0 for i in ids}
         seen = []
         for gi, sc in enumerate(plan):
