@@ -2,6 +2,12 @@
 
 Sito di giochi party multiplayer da telefono (il nome dell'app è **Il Torneo del Presidente**, non "Party Hub"). Un telefono fa da **host** (crea la stanza, sceglie la modalità, gira le ruote, controlla la partita e giudica le risposte; non gioca), gli altri sono **giocatori** ed entrano con un codice di 4 lettere, un link `?r=CODICE` o un QR. Lingua dell'interfaccia: italiano.
 
+## Pubblicazione
+
+- Sito: **https://catypicci263-oss.github.io/torneo-del-presidente/** (GitHub Pages dal ramo `main`, cartella principale; repository pubblico `catypicci263-oss/torneo-del-presidente`). Pubblicare = commit e push su `main`: il sito si aggiorna in 1–2 minuti.
+- A ogni pubblicazione cambiare `VERSION` in `index.html` (chi ha la pagina vecchia salvata vede "aggiorna").
+- Provato dal sito vero (21 dicembre): stanza creata, due giocatori entrati con PeerJS reale, una mano di Coco Rido.
+
 ## Architettura
 
 - Tutto in un solo file: `index.html` (HTML + CSS + JS, niente build), più tre file accanto per la rete lenta (la sera del torneo Wi-Fi e 4G sono lenti):
@@ -119,7 +125,7 @@ Vedi `DESIGN.md`. In breve: stile "app party" giocoso (riferimento di cura: Gart
 
 ## Problemi aperti
 
-- Dove siamo?: la chiave Google dell'utente è nel file (`GMAPS_KEY`) e Street View vero è stato provato dall'ambiente di sviluppo (Italia e mondo, malus compreso). Da fare quando il sito è online: nella console Google limitare la chiave al dominio del sito ("Siti web"); per ora ha solo la restrizione alle API. `SV_COUNTRIES` è un elenco a memoria dei paesi coperti: se un paese non ha strade si riprova altrove. I test partono con `GMAPS_KEY=''` e usano un Google finto.
+- Dove siamo?: la chiave Google dell'utente è nel file (`GMAPS_KEY`) e Street View vero è stato provato dall'ambiente di sviluppo (Italia e mondo, malus compreso). Da fare: nella console Google limitare la chiave al sito ("Siti web": `https://catypicci263-oss.github.io/*`); per ora ha solo la restrizione alle API. `SV_COUNTRIES` è un elenco a memoria dei paesi coperti: se un paese non ha strade si riprova altrove. I test partono con `GMAPS_KEY=''` e usano un Google finto.
 - Che anno è? ha solo 15 foto: aggiungerne (foto storiche libere con anno e luogo noti).
 
 - Con i dati mobili (4G/5G) la connessione WebRTC diretta può fallire: ci sono i server di appoggio pubblici di PeerJS; per un server proprio (account Metered Open Relay, 20 GB/mese gratis) mettere le credenziali in `EXTRA_ICE`.
