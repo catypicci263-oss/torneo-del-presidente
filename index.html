@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b3fe4">
 <title>Il Torneo del Presidente</title>
-<!-- icona e aspetto da app quando si aggiunge alla schermata Home (disegno in tools/icon.html) -->
+<!-- icona e aspetto da app quando si aggiunge alla schermata Home (disegno in tools/icon.svg) -->
 <link rel="icon" type="image/png" href="favicon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -3364,7 +3364,7 @@ function wheelFocus(spin, wrapSel) {
 
 /* ============ GIOCATORE ============ */
 /* versione della pagina: l'host la manda a tutti; chi ne ha una diversa (pagina vecchia rimasta salvata) vede un avviso */
-const VERSION = '2026-12-21.4';
+const VERSION = '2026-12-21.5';
 async function reloadFresh() {
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}

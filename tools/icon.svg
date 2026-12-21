@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="bgA" cx="50%" cy="34%" r="80%"><stop offset="0" stop-color="#7b5cff"/><stop offset=".6" stop-color="#4a2fcc"/><stop offset="1" stop-color="#24116e"/></radialGradient>
+ <linearGradient id="goldA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".35" stop-color="#ffd84a"/><stop offset=".7" stop-color="#ffb300"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+ <linearGradient id="extA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b86e00"/><stop offset="1" stop-color="#6e3c00"/></linearGradient>
+ <linearGradient id="cgoldA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset=".5" stop-color="#ffcc33"/><stop offset="1" stop-color="#f09a00"/></linearGradient>
+ <linearGradient id="cextA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b06800"/><stop offset="1" stop-color="#6a3800"/></linearGradient>
+ <linearGradient id="shineA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="rubyA" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffb3c7"/><stop offset=".45" stop-color="#ff2d6a"/><stop offset="1" stop-color="#8a0030"/></radialGradient>
+ <radialGradient id="saphA" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#b8dcff"/><stop offset=".45" stop-color="#2f7dff"/><stop offset="1" stop-color="#0b2f86"/></radialGradient>
+ <radialGradient id="emerA" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#b8ffd8"/><stop offset=".45" stop-color="#1fc46e"/><stop offset="1" stop-color="#05663a"/></radialGradient>
+ <filter id="shA" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#000" flood-opacity=".45"/></filter>
+ <clipPath id="tcA"><text x="256" y="392" font-family="Lilita One" font-size="236" text-anchor="middle">TdP</text></clipPath>
+ <clipPath id="ccA"><path d="M150 196 136 88l62 46 58-78 58 78 62-46-14 108z"/></clipPath>
+</defs>
+<rect width="512" height="512" fill="url(#bgA)"/>
+<ellipse cx="256" cy="-40" rx="420" ry="230" fill="#fff" opacity=".10"/>
+<g fill="#fff" opacity=".85"><path d="M78 120l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><path d="M440 410l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M432 96l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" opacity=".7"/><circle cx="96" cy="430" r="5" opacity=".6"/></g>
+<g filter="url(#shA)">
+ <g><path d="M150 196 136 88l62 46 58-78 58 78 62-46-14 108z" transform="translate(0 1.5)" fill="url(#cextA)"/><path d="M150 196 136 88l62 46 58-78 58 78 62-46-14 108z" transform="translate(0 3.0)" fill="url(#cextA)"/><path d="M150 196 136 88l62 46 58-78 58 78 62-46-14 108z" transform="translate(0 4.5)" fill="url(#cextA)"/><path d="M150 196 136 88l62 46 58-78 58 78 62-46-14 108z" transform="translate(0 6.0)" fill="url(#cextA)"/><path d="M150 196 136 88l62 46 58-78 58 78 62-46-14 108z" transform="translate(0 7.5)" fill="url(#cextA)"/><path d="M150 196 136 88l62 46 58-78 58 78 62-46-14 108z" transform="translate(0 9.0)" fill="url(#cextA)"/><path d="M150 196 136 88l62 46 58-78 58 78 62-46-14 108z" transform="translate(0 10.5)" fill="url(#cextA)"/><path d="M150 196 136 88l62 46 58-78 58 78 62-46-14 108z" transform="translate(0 12.0)" fill="url(#cextA)"/><path d="M150 196 136 88l62 46 58-78 58 78 62-46-14 108z" transform="translate(0 13.5)" fill="url(#cextA)"/></g>
+ <path d="M150 196 136 88l62 46 58-78 58 78 62-46-14 108z" fill="url(#cgoldA)" stroke="#7a4300" stroke-width="7" stroke-linejoin="round"/>
+ <g clip-path="url(#ccA)"><rect x="120" y="40" width="280" height="90" fill="url(#shineA)"/></g>
+ <rect x="150" y="186" width="212" height="22" rx="6" fill="url(#cgoldA)" stroke="#7a4300" stroke-width="7"/>
+ <circle cx="136" cy="86" r="15" fill="url(#rubyA)" stroke="#7a4300" stroke-width="5"/><circle cx="256" cy="52" r="18" fill="url(#saphA)" stroke="#7a4300" stroke-width="5"/><circle cx="376" cy="86" r="15" fill="url(#emerA)" stroke="#7a4300" stroke-width="5"/>
+ <circle cx="256" cy="150" r="16" fill="url(#rubyA)" stroke="#7a4300" stroke-width="5"/><circle cx="202" cy="160" r="10" fill="url(#saphA)" stroke="#7a4300" stroke-width="4"/><circle cx="310" cy="160" r="10" fill="url(#emerA)" stroke="#7a4300" stroke-width="4"/>
+ <g fill="#fff"><circle cx="131" cy="80" r="4"/><circle cx="250" cy="45" r="5"/><circle cx="371" cy="80" r="4"/><circle cx="251" cy="144" r="4"/></g>
+ <g font-family="Lilita One" font-size="236" text-anchor="middle">
+  <text x="256" y="393.6" fill="url(#extA)">TdP</text><text x="256" y="395.2" fill="url(#extA)">TdP</text><text x="256" y="396.8" fill="url(#extA)">TdP</text><text x="256" y="398.4" fill="url(#extA)">TdP</text><text x="256" y="400.0" fill="url(#extA)">TdP</text><text x="256" y="401.6" fill="url(#extA)">TdP</text><text x="256" y="403.2" fill="url(#extA)">TdP</text><text x="256" y="404.8" fill="url(#extA)">TdP</text><text x="256" y="406.4" fill="url(#extA)">TdP</text><text x="256" y="408.0" fill="url(#extA)">TdP</text><text x="256" y="409.6" fill="url(#extA)">TdP</text><text x="256" y="411.2" fill="url(#extA)">TdP</text><text x="256" y="412.8" fill="url(#extA)">TdP</text><text x="256" y="414.4" fill="url(#extA)">TdP</text>
+  <text x="256" y="392" fill="url(#goldA)" stroke="#6e3c00" stroke-width="9" paint-order="stroke" stroke-linejoin="round">TdP</text>
+ </g>
+ <g clip-path="url(#tcA)"><rect x="40" y="200" width="440" height="110" fill="url(#shineA)"/></g>
+</g>
+</svg>
