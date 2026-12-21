@@ -458,6 +458,16 @@ button.opt:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 va
 .wm-pins{position:absolute;inset:0;pointer-events:none}
 .wm-pin{position:absolute;left:0;top:0;will-change:transform}
 .wm-pin .mpin{transform:translate(-50%,-50%)}
+.wm-pin.walk .mpin{width:18px;height:18px;border-width:3px;box-shadow:0 2px 0 var(--ink);font-size:0}
+#wvbox{position:absolute;inset:0}
+.card.watch{padding:12px}
+.watch .whead{display:flex;align-items:center;gap:8px;margin-bottom:6px}.watch .whead b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 19px/1.15 var(--display)}
+#app .card.watch .svslot.watchsv{height:48vh;height:48svh;min-height:240px;margin:6px 0 12px}
+#app .card.watch .mapslot.watchmap{height:34vh;height:34svh;min-height:220px;margin:0 0 10px}
+.wstat{display:grid;gap:6px;font-size:15px;font-weight:700}.wstat div{display:flex;gap:6px;align-items:flex-start}.wstat .ico{flex:none;width:18px;height:18px;margin-top:2px}
+.plist li.watchable{cursor:pointer;border:3px solid transparent}.plist li.watchable.on{border-color:var(--ink);background:var(--yellow-soft)}
+.plist li .eye{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid var(--ink);flex:none}.plist li .eye .ico{width:18px;height:18px}
+.plist:not(.res) li .nmw{flex:1;min-width:0;display:flex;flex-direction:column}.plist:not(.res) li .nmw .g{font-size:14px;font-weight:700;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wm-ctrl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .wm-ctrl button{width:38px;height:38px;border-radius:12px;border:3px solid var(--ink);background:#fff;font:400 22px/1 var(--display);color:var(--ink);box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
 .wm-ctrl button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
@@ -622,6 +632,7 @@ const ICONS = {
   layers: '<path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
   dice: '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="16" cy="8" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="8" cy="16" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   star: '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
   shuffle: '<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4"/>',
@@ -1764,7 +1775,7 @@ const Coco = {
   id: 'coco', name: 'Coco Rido', short: 'Coco Rido', icon: 'skull', color: '#b9a3ff', desc: 'Completa la frase con la carta più cattiva', min: 2, ready: true,
   luckRule: 'Se la tua carta vince +2, se perde −1',
   start(S) {
-    S.game = { type: 'coco', deckB: shuffle(COCO_BLACK), deckW: shuffle(COCO_WHITE), hands: {}, judge: null, round: 0,
+    S.game = { type: 'coco', deckB: shuffle(COCO_BLACK), deckW: shuffle(COCO_WHITE), hands: {}, round: 0,
       phase: 'play', subs: {}, risk: {}, reveal: [], winner: null, black: '', target: S.settings.cocoTarget, luckUsed: {}, deltas: {} };
     Coco.newRound(S);
   },
@@ -1781,20 +1792,13 @@ const Coco = {
       while (g.hands[id].length < S.settings.handSize) { const c = Coco.drawW(g); if (!c) break; g.hands[id].push(c); }
     }
   },
-  nextJudge(S) {
-    const g = S.game, act = activeIds(S);
-    if (!act.length) return null;
-    const i = g.judge ? S.order.indexOf(g.judge) : -1;
-    for (let k = 1; k <= S.order.length; k++) { const id = S.order[(i + k + S.order.length) % S.order.length]; if (act.includes(id)) return id; }
-    return act[0];
-  },
   newRound(S) {
     const g = S.game;
-    g.round++; g.judge = Coco.nextJudge(S); g.black = Coco.drawB(g);
+    g.round++; g.black = Coco.drawB(g);
     g.subs = {}; g.risk = {}; g.reveal = []; g.winner = null; g.phase = 'play'; g.deltas = {};
     Coco.refill(S);
   },
-  expected(S) { const g = S.game; return activeIds(S).filter(id => id !== g.judge); },
+  expected(S) { return activeIds(S); },   /* il giudice è sempre l'host: giocano tutti */
   check(S) {
     const g = S.game; if (g.phase !== 'play') return;
     const exp = Coco.expected(S);
@@ -1819,18 +1823,16 @@ const Coco = {
   },
   onAction(S, pid, a) {
     const g = S.game;
-    if (a.type === 'submit' && g.phase === 'play' && pid !== g.judge && !g.subs[pid]) {
+    if (a.type === 'submit' && g.phase === 'play' && !g.subs[pid]) {
       const cards = Array.isArray(a.cards) ? a.cards : [a.card], need = cocoNeed(g.black), h = g.hands[pid] || [];
       if (cards.length !== need || new Set(cards).size !== need || !cards.every(c => h.includes(c))) return;
       for (const c of cards) h.splice(h.indexOf(c), 1);
       g.subs[pid] = cards; g.risk[pid] = useLuck(S, pid, a.risk); Coco.check(S);
-    } else if (a.type === 'pick' && g.phase === 'judge' && pid === g.judge) {
-      Coco.award(S, a.idx | 0);
     }
   },
   onJoin(S) { Coco.refill(S); },
   onLeave(S) { Coco.check(S); },
-  onKick(S, pid) { const g = S.game; delete g.hands[pid]; delete g.subs[pid]; if (g.phase === 'play') { if (pid === g.judge) Coco.newRound(S); else Coco.check(S); } },
+  onKick(S, pid) { const g = S.game; delete g.hands[pid]; delete g.subs[pid]; if (g.phase === 'play') Coco.check(S); },
   hostAction(S, a, d) {
     const g = S.game;
     if (a === 'next') Coco.newRound(S);
@@ -1842,7 +1844,7 @@ const Coco = {
   view(S, pid) {
     const g = S.game, exp = Coco.expected(S);
     const v = { screen: 'coco', phase: g.phase, black: g.black, need: cocoNeed(g.black), round: g.round, target: g.target, done: !!g.subs[pid],
-      isJudge: pid === g.judge, judgeName: S.players[g.judge]?.name || '?', hand: g.hands[pid] || [], mySub: g.subs[pid] || null, myRisk: !!g.risk[pid],
+      hand: g.hands[pid] || [], mySub: g.subs[pid] || null, myRisk: !!g.risk[pid],
       pending: exp.filter(id => !g.subs[id]).map(id => S.players[id].name), nSubs: Object.keys(g.subs).length, nExp: exp.length };
     if (g.phase !== 'play') v.reveal = g.reveal.map(e => e.cards);
     if (g.winner) {
@@ -1853,12 +1855,11 @@ const Coco = {
   },
   authorLine(a) { return `<em>${esc(a.name)} ${riskTag(a)}${a.pts ? ` <b>${fmtN(a.pts)}</b>` : ''}</em>`; },
   playerHTML(v) {
-    let h = `<div class="topbar"><span class="pill">${I('layers')}Round ${v.round}</span><span class="pill">${I('judge')}${esc(v.judgeName)}</span></div>`;
+    let h = `<div class="topbar"><span class="pill">${I('layers')}Round ${v.round}</span><span class="pill">${I('judge')}Giudica l'host</span></div>`;
     let sticky = '';
     if (v.phase === 'over') return h + finalHTML(v.standings) + `<div class="hint center">Aspetta l'host per il prossimo gioco</div>`;
     if (v.phase === 'play') {
-      if (v.isJudge) h += blackCard(v.black) + `<div class="notice judge">${I('judge')}<span>Questo round sei tu il giudice. Aspetta le risposte (${v.nSubs}/${v.nExp})</span></div>`;
-      else if (v.mySub) h += blackCard(v.black, v.mySub) + `<div class="notice ok">${I('check')}<span>Carta giocata${v.myRisk ? ', e hai tentato la fortuna' : ''}. Mancano: ${esc(v.pending.join(', ') || '—')}</span></div>`;
+      if (v.mySub) h += blackCard(v.black, v.mySub) + `<div class="notice ok">${I('check')}<span>Carta giocata${v.myRisk ? ', e hai tentato la fortuna' : ''}. Mancano: ${esc(v.pending.join(', ') || '—')}</span></div>`;
       else {
         const pk = P.picks || [], two = v.need > 1;
         h += blackCard(v.black, pk.map(i => v.hand[i])) + luckToggle(v, Coco.luckRule) + `<div class="hint">${two ? (pk.length === 1 ? 'Ora scegli la seconda carta:' : 'Scegli 2 carte, nell\'ordine in cui vanno negli spazi:') : 'Scegli la tua carta:'}</div><div class="hand">` +
@@ -1866,10 +1867,8 @@ const Coco = {
         if (pk.length === v.need) sticky = `<button class="btn big sticky ${P.risk ? 'danger' : ''}" data-act="psubmit">${P.risk ? I('dice') + 'Gioca e rischia' : two ? 'Gioca queste carte' : 'Gioca questa carta'}</button>`;
       }
     } else if (v.phase === 'judge') {
-      h += blackCard(v.black, v.isJudge && P.sel != null ? v.reveal[P.sel] : null);
-      h += `<div class="hint">${v.isJudge ? 'Sei il giudice: scegli la risposta che ti fa ridere di più.' : esc(v.judgeName) + ' sta scegliendo…'}</div><div class="answers">` +
-        v.reveal.map((c, i) => v.isJudge ? `<button class="wcard ${P.sel === i ? 'sel' : ''}" data-act="psel" data-i="${i}">${wtext(c)}</button>` : `<div class="wcard">${wtext(c)}</div>`).join('') + `</div>`;
-      if (v.isJudge && P.sel != null) sticky = `<button class="btn big sticky ok" data-act="ppick">Questa vince!</button>`;
+      h += blackCard(v.black) + `<div class="hint">L'host sta scegliendo la risposta che lo fa ridere di più…</div><div class="answers">` +
+        v.reveal.map(c => `<div class="wcard">${wtext(c)}</div>`).join('') + `</div>`;
     } else {
       h += blackCard(v.black, v.reveal[v.winIdx]);
       h += `<div class="winner">${I('trophy')}<span>${v.iWon ? 'Punto tuo!' : 'Punto a ' + esc(v.winnerName)}</span></div>`;
@@ -1879,17 +1878,16 @@ const Coco = {
     return h + sticky;
   },
   hostHTML(S) {
-    const g = S.game, J = S.players[g.judge];
+    const g = S.game;
     let h = `<div class="topbar"><span class="pill">${I('layers')}Round ${g.round}</span><span class="pill">${S.mode === 'teams' ? 'La squadra' : 'Si'} vince a ${g.target}</span></div>`;
     if (g.phase === 'over') return h + finalHTML(standings(S, null)) + overButtons();
     h += blackCard(g.black, g.winner ? g.reveal[g.winner.idx].cards : null);
-    h += `<div class="hint">Giudice: ${esc(J?.name || '—')}${J && !J.connected ? ' (disconnesso)' : ''}</div>`;
     const author = e => ({ name: S.players[e.pid]?.name || '?', risk: !!g.risk[e.pid], pts: g.deltas[e.pid] || 0 });
     if (g.phase === 'play') {
       h += `<div class="card"><ul class="plist">` + Coco.expected(S).map(id => `<li>${av(S.players[id].name, S.players[id].color, 'sm')}<span class="nm">${esc(S.players[id].name)}</span>${stateSpan(g.subs[id], 'giocata', 'sta scegliendo')}</li>`).join('') + `</ul>`;
       h += `<div class="btns"><button class="btn alt" data-act="hg" data-a="force" ${Object.keys(g.subs).length ? '' : 'disabled'}>Passa al giudizio</button><button class="btn ghost" data-act="hg" data-a="skip">Salta round</button></div></div>`;
     } else if (g.phase === 'judge') {
-      h += `<div class="hint">Il giudice sta scegliendo. Se si è bloccato, puoi scegliere tu:</div><div class="answers small">` +
+      h += `<div class="notice judge">${I('judge')}<span><b>Il giudice sei tu:</b> scegli la risposta che ti fa ridere di più.</span></div><div class="answers small">` +
         g.reveal.map((e, i) => `<div class="wcard row between"><span>${wtext(e.cards)}<em>${esc(S.players[e.pid]?.name || '?')}${g.risk[e.pid] ? ' ' + `<span class="rtag risk">${I('dice')}rischia</span>` : ''}</em></span><button class="btn sm ok" data-act="hg" data-a="pick" data-i="${i}">Vince</button></div>`).join('') + `</div>`;
       h += `<div class="btns"><button class="btn ghost" data-act="hg" data-a="skip">Salta round</button></div>`;
     } else {
@@ -2005,8 +2003,13 @@ function roundGame(cfg) {
       if (g.phase === 'over') return finalHTML(standings(S, null)) + overButtons();
       let h = M.head(v) + cfg.stageHTML(v);
       if (g.phase === 'guess') {
-        h += cfg.secretHTML(it) + `<div class="card"><ul class="plist">` +
-          activeIds(S).map(id => `<li>${av(S.players[id].name, S.players[id].color, 'sm')}<span class="nm">${esc(S.players[id].name)}</span>${stateSpan(g.guesses[id], 'fatto', 'ci pensa')}</li>`).join('') + `</ul>
+        const row = id => {
+          const p = S.players[id], gu = g.guesses[id], lt = gu ? (cfg.liveText || cfg.guessText)(gu.v) : '';
+          const w = cfg.watch ? ` class="watchable ${H.watch === id ? 'on' : ''}" data-act="hwatch" data-pid="${esc(id)}"` : '';
+          return `<li${w}>${av(p.name, p.color, 'sm')}<span class="nmw"><span class="nm">${esc(p.name)} ${gu && gu.risk ? riskTag({ risk: 1 }) : ''}</span>${lt ? `<span class="g">${esc(lt)}</span>` : ''}</span>${stateSpan(gu, cfg.watch ? 'confermato' : 'fatto', 'ci pensa')}${cfg.watch ? `<span class="eye">${I('eye')}</span>` : ''}</li>`;
+        };
+        h += cfg.secretHTML(it) + (cfg.hostPanel ? cfg.hostPanel(S) : '') + `<div class="card">${cfg.watch ? `<div class="hint">Tocca un nome per vedere dove sta cercando.</div>` : ''}<ul class="plist">` +
+          activeIds(S).map(row).join('') + `</ul>
           <div class="btns"><button class="btn alt" data-act="hg" data-a="reveal">Rivela</button>${g.idx < g.items.length - 1 ? '<button class="btn ghost" data-act="hg" data-a="skip">Salta</button>' : ''}</div></div>`;
       } else {
         v.answer = cfg.answerView(it);
@@ -2070,6 +2073,7 @@ const Auction = roundGame({
     <div class="hint" id="aprev" aria-live="polite">${P.draft ? Auction.preview(P.draft) : '&nbsp;'}</div>${luck}<button class="btn big ${P.risk ? 'danger' : ''}" data-act="aguess">Fai l'offerta</button></div>`,
   doneText: m => `Hai offerto <b>${fmtEUR(m)}</b>`,
   guessText: m => 'offerta ' + fmtEUR(m),
+  liveText: m => fmtEUR(m),
   revealHTML: v => `<div class="reveal"><small>${I('gavel')}Aggiudicato a</small><div class="big">${fmtEUR(v.answer.price)}</div></div>`,
   samePage: v => { const img = $app.querySelector('.frame img'); return (img ? img.getAttribute('src') : null) === artSrc(v.item); },
   collect() {
@@ -2233,8 +2237,8 @@ function mountMap(slot, setup) {
   const api = {
     home: wmHome, fit: wmFit,
     onTap(fn) { MAP.onTap = fn; },
-    pin(lat, lng, label, color, goal) {
-      const n = document.createElement('div'); n.className = 'wm-pin';
+    pin(lat, lng, label, color, goal, cls) {
+      const n = document.createElement('div'); n.className = 'wm-pin' + (cls ? ' ' + cls : '');
       n.innerHTML = `<div class="mpin ${goal ? 'goal' : ''}" style="--c:${esc(color || '#ccc')}" ${label ? `title="${esc(label)}"` : ''}>${goal ? `<svg viewBox="0 0 24 24" fill="#ffc83a" stroke="#1f1846" stroke-width="2.5" stroke-linejoin="round">${ICONS.star}</svg>` : esc(String(label).charAt(0))}</div>`;
       MAP.el.querySelector('.wm-pins').appendChild(n);
       const p = { lat, lng, node: n, move(a, b) { p.lat = a; p.lng = b; wmDraw(); } };
@@ -2443,6 +2447,7 @@ function svMount(slot, it, key, locked) {
         if (SV.locked) { SV.pano.setPano(SV.start); return; }   /* malus: si resta al punto di partenza */
         if (!P.svMoved) { P.svMoved = true; document.querySelectorAll('.svluck').forEach(e => e.remove()); }
       });
+      SV.pano.addListener('pano_changed', geoLive); SV.pano.addListener('pov_changed', geoLive); SV.pano.addListener('zoom_changed', geoLive);
     }
     SV.locked = !!locked;
     SV.pano.setOptions({ linksControl: !locked, clickToGo: !locked, keyboardShortcuts: !locked });
@@ -2493,7 +2498,7 @@ const Geo = roundGame({
     rows.sort((x, y) => x.d - y.d);
   },
   stageHTML: v => !v.item.sv ? photoHTML(v, 'Il luogo da indovinare')
-    : v.host ? `<div class="photo noimg svhost"><div class="ph">${I('globe')} I giocatori stanno girando per le strade</div></div>`
+    : v.host ? ''
     : `<div class="svslot ${v.phase === 'reveal' ? 'rev' : ''}"><div class="svph">${I('loader', 'spin')}<span>Carico Street View…</span></div>${v.phase === 'guess' && !v.mine && v.lucky !== 'malus' ? `<button class="svhome" data-act="svhome">${I('back')}Al punto di partenza</button>` : ''}</div>`,
   secretHTML: a => `<div class="secret"><span>Risposta, la vedi solo tu</span><b>${esc(a.sv ? svPlace(a) : a.t)}</b></div>`,
   /* bonus/malus cambiano la pagina: allora si ridisegna (il panorama resta com'è) */
@@ -2511,6 +2516,10 @@ const Geo = roundGame({
   },
   doneText: () => 'Segnaposto piazzato!',
   guessText: () => '',
+  liveText: g => placeName(g.lat, g.lng),
+  watch: true,
+  hostPanel: S => geoWatchHTML(S),
+  hostMount: S => geoWatchMount(S),
   revealHTML: v => `<div class="reveal"><small>${I('pin')}Eravamo ${v.answer.pano ? 'in' : 'a'}</small><div class="big" style="font-size:30px">${esc(v.answer.t)}</div><div class="sub">${v.answer.pano
     ? `<a href="https://www.google.com/maps/@?api=1&map_action=pano&pano=${encodeURIComponent(v.answer.pano)}" target="_blank" rel="noopener">Apri il punto in Google Maps</a>`
     : `<a href="${wikiLink(v.answer.wt)}" target="_blank" rel="noopener">Foto e info su Wikipedia</a>`}</div></div><div class="mapslot" data-map="reveal"></div>`,
@@ -2525,7 +2534,7 @@ const Geo = roundGame({
         if (MAP.key !== key) { geoHome(map, v.item.zone); MAP.key = key; }
         let mk = P.pin ? map.pin(P.pin.lat, P.pin.lng, P.name, '#ffc83a') : null;
         map.onTap((lat, lng) => {
-          P.pin = { lat, lng };
+          P.pin = { lat, lng }; geoLive();
           if (mk) mk.move(lat, lng); else mk = map.pin(lat, lng, P.name, '#ffc83a');
           const b = $app.querySelector('[data-act=rgsend]'); if (b) { b.disabled = false; b.textContent = 'Conferma la posizione'; }
           const o = $app.querySelector('[data-act=mapopen]'); if (o) o.innerHTML = I('pin') + 'Mappa: conferma';
@@ -2542,6 +2551,91 @@ const Geo = roundGame({
     }
   }
 });
+/* nome del posto di un segnaposto (per l'host): paese, e regione se è in Italia */
+function placeName(lat, lng) {
+  if (lat == null || !wmData()) return '';
+  const c = countryAt(lat, lng);
+  if (c === 'Italia') { const r = itRegionAt(lat, lng); return r ? 'Italia, ' + r : 'Italia'; }
+  return c || 'in mezzo al mare';
+}
+/* ---- l'host segue un giocatore: vede la sua Street View e il suo segnaposto ----
+   Il giocatore manda (al massimo ogni 0,4 s) panorama, direzione, zoom, posizione e segnaposto provvisorio.
+   L'host li tiene in H.live, fuori dallo stato: non si ridisegna niente e non si manda niente agli altri. */
+const GL = { t: 0, timer: 0 };
+function geoLive() {
+  if (!P || !P.conn || !P.conn.open) return;
+  const v = P.view; if (!v || v.screen !== 'geo' || v.phase !== 'guess') return;
+  const wait = 400 - (Date.now() - GL.t);
+  if (wait > 0) { if (!GL.timer) GL.timer = setTimeout(() => { GL.timer = 0; geoLive(); }, wait); return; }
+  GL.t = Date.now();
+  const m = { t: 'live', n: v.n };
+  if (SV.pano && v.item && v.item.sv && SV.start === v.item.pano) {
+    const pv = SV.pano.getPov() || {}, pos = SV.pano.getPosition();
+    m.pano = SV.pano.getPano(); m.h = Math.round(pv.heading || 0); m.p = Math.round(pv.pitch || 0); m.z = Math.round((SV.pano.getZoom() || 0) * 10) / 10;
+    if (pos) { m.lat = pos.lat(); m.lng = pos.lng(); }
+  }
+  if (P.pin) m.pin = { lat: P.pin.lat, lng: P.pin.lng };
+  try { P.conn.send(m); } catch (e) {}
+}
+function geoLiveIn(pid, m) {
+  const g = H.S.game;
+  if (!pid || !H.S.players[pid] || !g || g.type !== 'geo' || g.phase !== 'guess' || (m.n | 0) !== g.idx + 1) return;
+  const num = x => typeof x === 'number' && isFinite(x) ? x : null, ll = o => o && num(o.lat) != null && num(o.lng) != null && Math.abs(o.lat) <= 90 ? { lat: o.lat, lng: o.lng } : null;
+  const L = { n: g.idx + 1, pin: ll(m.pin) };
+  if (typeof m.pano === 'string' && /^[\w.-]{1,200}$/.test(m.pano)) Object.assign(L, { pano: m.pano, h: num(m.h) || 0, p: num(m.p) || 0, z: num(m.z) || 0, pos: ll(m) });
+  else { const o = (H.live || {})[pid]; if (o && o.n === L.n && o.pano) Object.assign(L, { pano: o.pano, h: o.h, p: o.p, z: o.z, pos: o.pos }); }
+  (H.live = H.live || {})[pid] = L;
+  if (H.watch === pid) geoWatchUpd();
+}
+const WV = { el: null, pano: null, map: null, pos: null, pin: null };
+function geoWatchHTML(S) {
+  const g = S.game, it = g.items[g.idx], id = H.watch && S.players[H.watch] && activeIds(S).includes(H.watch) ? H.watch : null;
+  if (!id) return `<div class="photo noimg svhost"><div class="ph">${I('eye')} Tocca il nome di un giocatore qui sotto per vedere dove sta cercando</div></div>`;
+  const p = S.players[id];
+  return `<div class="card watch"><div class="whead">${av(p.name, p.color, 'sm')}<b>Stai guardando ${esc(p.name)}</b><button class="btn sm ghost" data-act="hwatch" data-pid="${esc(id)}">${I('x')}Chiudi</button></div>`
+    + (it.sv ? `<div class="svslot watchsv"><div class="svph">${I('loader', 'spin')}<span>Aspetto la sua Street View…</span></div></div>` : '')
+    + `<div class="mapslot watchmap" data-map="watch"></div><div class="wstat" id="wstat"></div></div>`;
+}
+function geoWatchMount(S) {
+  const g = S.game; if (g.phase !== 'guess') return;
+  const slot = $app.querySelector('.watchmap'); if (!slot) return;
+  const id = H.watch, it = g.items[g.idx], key = 'watch' + id + '|' + g.idx + '|' + (it.pano || it.ek || '');
+  mountMap(slot, map => {
+    WV.map = map; WV.pos = null; WV.pin = null;
+    const fit = MAP.key !== key; MAP.key = key;
+    map.pin(it.lat, it.lng, '', '', true);
+    if (fit) geoHome(map, it.zone);
+  });
+  const sv = $app.querySelector('.watchsv');
+  if (sv) loadGoogle().then(gm => {
+    if (!sv.isConnected) return;
+    if (!WV.el) { WV.el = document.createElement('div'); WV.el.id = 'wvbox'; }
+    sv.insertBefore(WV.el, sv.firstChild);
+    if (!WV.pano) WV.pano = new gm.StreetViewPanorama(WV.el, { addressControl: false, showRoadLabels: false, fullscreenControl: false, motionTracking: false, motionTrackingControl: false,
+      enableCloseButton: false, panControl: false, zoomControl: false, imageDateControl: false, linksControl: false, clickToGo: false, scrollwheel: false, keyboardShortcuts: false, disableDefaultUI: true });
+    geoWatchUpd();
+  }).catch(() => { if (sv.isConnected) svFail(sv); });
+  geoWatchUpd();
+}
+/* aggiorna la vista di chi stai seguendo (senza ridisegnare la pagina) */
+function geoWatchUpd() {
+  const S = H.S, g = S.game, id = H.watch; if (!g || g.type !== 'geo' || g.phase !== 'guess' || !id || !S.players[id]) return;
+  const it = g.items[g.idx], L0 = (H.live || {})[id], L = L0 && L0.n === g.idx + 1 ? L0 : null, gu = g.guesses[id], pin = gu ? gu.v : L && L.pin;
+  const sv = $app.querySelector('.watchsv');
+  if (sv && WV.pano && L && L.pano) {
+    sv.classList.add('ready');
+    if (WV.pano.getPano() !== L.pano) WV.pano.setPano(L.pano);
+    WV.pano.setPov({ heading: L.h, pitch: L.p }); WV.pano.setZoom(L.z || 0); WV.pano.setVisible(true);
+  }
+  if (WV.map && MAP.el && MAP.el.closest('.watchmap')) {
+    const p = S.players[id];
+    if (L && L.pos) { if (WV.pos) WV.pos.move(L.pos.lat, L.pos.lng); else WV.pos = WV.map.pin(L.pos.lat, L.pos.lng, ' ', '#fff', false, 'walk'); }
+    if (pin) { if (WV.pin) WV.pin.move(pin.lat, pin.lng); else WV.pin = WV.map.pin(pin.lat, pin.lng, p.name, p.color); }
+  }
+  const st = document.getElementById('wstat');
+  if (st) st.innerHTML = (pin ? `<div>${I('pin')}<span>${gu ? 'Segnaposto confermato' : 'Segnaposto provvisorio'}: <b>${esc(placeName(pin.lat, pin.lng))}</b>, ${esc(fmtKm(kmBetween(it, pin)))} dal punto giusto</span></div>` : `<div>${I('pin')}<span>Non ha ancora messo il segnaposto</span></div>`)
+    + (it.sv ? (L && L.pos ? `<div class="muted">${I('eye')}<span>Il pallino bianco è dove si trova adesso in Street View: ${esc(placeName(L.pos.lat, L.pos.lng))}, ${esc(fmtKm(kmBetween(it, L.pos)))} dal punto di partenza.</span></div>` : `<div class="muted">${I('eye')}<span>Aspetto che il suo telefono mandi dove si trova…</span></div>`) : '');
+}
 /* la mappa per rispondere parte inquadrata sulla zona scelta */
 function geoHome(map, zone) {
   if (zone === 'italy') map.fit([[47.1, 6.6], [36.6, 18.5]], 60);
@@ -2602,6 +2696,7 @@ const Time = roundGame({
   },
   doneText: g => `Hai detto <b>${g.y}</b>${g.lat != null ? ' e messo il segnaposto' : ', senza segnaposto'}`,
   guessText: g => 'ha detto ' + g.y,
+  liveText: g => g.y + (g.lat != null ? ' · ' + placeName(g.lat, g.lng) : ''),
   revealHTML: v => `<div class="reveal"><small>${I('calendar')}La foto è del</small><div class="big">${v.answer.y}</div><div class="sub">${I('pin')} ${esc(v.answer.pl)}</div><div class="sub">${esc(v.answer.t)} · <a href="${wikiLink(v.answer.wt)}" target="_blank" rel="noopener">Wikipedia</a></div></div><div class="mapslot" data-map="reveal"></div>`,
   collect() { if (!P.pin) { toast('Tocca la mappa per mettere il segnaposto'); return null; } return { y: yearDraft(), lat: P.pin.lat, lng: P.pin.lng }; },
   /* a tempo scaduto si manda quello che c'è: l'anno sul cursore e il segnaposto se c'è (come il sito) */
@@ -3030,6 +3125,9 @@ function hostOnMsg(conn, m) {
     if (AVATARS[m.av]) p.av = m.av;
     if (PCOLORS.includes(m.col)) p.color = m.col;
     commit();
+  } else if (m.t === 'live') {
+    /* Dove siamo?: dove sta guardando il giocatore. Non si manda a nessuno: lo vede solo l'host */
+    geoLiveIn(conn.pid, m);
   } else if (m.t === 'act') {
     if (!conn.pid || !S.players[conn.pid] || !S.game) return;
     GAMES[S.game.type].onAction(S, conn.pid, m.a || {});
@@ -3280,7 +3378,7 @@ function renderHost() {
         : `<h3 style="margin-top:14px">Ordine di gioco</h3>` + orderList(S.order.filter(id => S.players[id]).map(id => S.players[id]));
       h += `<button class="btn ghost big" data-act="drawstart">${I('wheel')}Rigira la ruota</button>`;
     } else {
-      h += `<p class="muted" style="margin-top:12px">${S.mode === 'teams' ? 'La ruota forma le squadre: gira una volta per ogni giocatore.' : "La ruota decide l'ordine di gioco: chi sceglie per primo, chi fa il giudice per primo."}</p>
+      h += `<p class="muted" style="margin-top:12px">${S.mode === 'teams' ? 'La ruota forma le squadre: gira una volta per ogni giocatore.' : "La ruota decide l'ordine di gioco: chi sceglie per primo, chi risponde per primo."}</p>
         <button class="btn alt big" data-act="drawstart" ${activeIds(S).length < 2 ? 'disabled' : ''}>${I('wheel')}Gira la ruota</button>`;
     }
     }
@@ -3319,6 +3417,7 @@ function renderHost() {
   if (!S.game && S.draw && S.draw.spin) animateWheel(S.draw.spin, S.draw.spin.landed ? S.draw.spin.dur : Date.now() - S.draw.spin.startedAt);
   if (!S.game && S.gspin) animateWheel(S.gspin, S.gspin.landed ? S.gspin.dur : Date.now() - S.gspin.startedAt, document.getElementById('gwheel'));
   if (S.game && GAMES[S.game.type].mount && S.game.phase === 'reveal') GAMES[S.game.type].mount(GAMES[S.game.type].view(S, null));
+  if (S.game && GAMES[S.game.type].hostMount) GAMES[S.game.type].hostMount(S);
   hostFocus(S);
 }
 function hostFocus(S) {
@@ -3364,7 +3463,7 @@ function wheelFocus(spin, wrapSel) {
 
 /* ============ GIOCATORE ============ */
 /* versione della pagina: l'host la manda a tutti; chi ne ha una diversa (pagina vecchia rimasta salvata) vede un avviso */
-const VERSION = '2026-12-21.5';
+const VERSION = '2026-12-21.6';
 async function reloadFresh() {
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
@@ -3544,12 +3643,12 @@ function devCard() {
 }
 function myTurn(v) {
   if (!v || !v.screen || v.screen === 'lobby') return false;
-  if (v.screen === 'coco') return (v.phase === 'play' && !v.isJudge && !v.done) || (v.phase === 'judge' && v.isJudge);
+  if (v.screen === 'coco') return v.phase === 'play' && !v.done;
   if (v.screen === 'quiz') return v.isPicker && (v.phase === 'pick' || v.phase === 'q');
   if (v.screen === 'bomb') return v.isHolder && v.phase === 'play';
   return v.phase === 'guess' && !v.done;
 }
-function hostTurn() { const g = H.S.game; return !!g && (['result', 'reveal', 'rev', 'over', 'error'].includes(g.phase) || (g.type === 'quiz' && (g.phase === 'q' || g.phase === 'pick'))); }
+function hostTurn() { const g = H.S.game; return !!g && (['result', 'reveal', 'rev', 'over', 'error'].includes(g.phase) || (g.type === 'quiz' && (g.phase === 'q' || g.phase === 'pick')) || (g.type === 'coco' && g.phase === 'judge')); }
 function renderTabs() {
   const b = document.getElementById('tbar');
   if (!TEST) { b.hidden = true; b.innerHTML = ''; return; }
@@ -3573,8 +3672,7 @@ function botMove(S, id) {
   const pickOne = arr => arr[r() * arr.length | 0];
   if (g.type === 'coco') {
     const h = g.hands[id] || [];
-    if (g.phase === 'play' && id !== g.judge && !g.subs[id] && h.length) return { key: 'c' + g.round + 'p', wait: wait(2, 6), act: { type: 'submit', cards: shuffle(h).slice(0, cocoNeed(g.black)), risk: luck() } };
-    if (g.phase === 'judge' && id === g.judge && g.reveal.length) return { key: 'c' + g.round + 'j', wait: wait(3, 6), act: { type: 'pick', idx: r() * g.reveal.length | 0 } };
+    if (g.phase === 'play' && !g.subs[id] && h.length) return { key: 'c' + g.round + 'p', wait: wait(2, 6), act: { type: 'submit', cards: shuffle(h).slice(0, cocoNeed(g.black)), risk: luck() } };
     return null;
   }
   if (g.type === 'bomb') {
@@ -3685,6 +3783,7 @@ const ACT = {
   tbstart: () => { const S = H.S; if (!tourComplete(S) || S.tour.champion || tourLeaders(S).length < 2) return; Bomb.start(S); commit(); },
   bsend: () => { const i = document.getElementById('bword'); if (!i || !i.value.trim()) return; sendAct({ type: 'word', w: i.value }); i.focus(); },
   hg: d => { GAMES[H.S.game.type].hostAction(H.S, d.a, d); commit(); },
+  hwatch: d => { H.watch = H.watch === d.pid ? null : d.pid; renderHost(); if (H.watch) { const w = document.querySelector('.watch'); if (w) w.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
   kick: d => kick(d.id),
   score: d => { const p = H.S.players[d.id]; if (p) { p.score += (+d.d); commit(); } },
   share: async () => { const url = joinUrl(H.code); try { if (navigator.share) await navigator.share({ title: 'Il Torneo del Presidente', text: 'Entra nella stanza ' + H.code, url }); else { await navigator.clipboard.writeText(url); toast('Link copiato'); } } catch (e) {} },
@@ -3694,12 +3793,10 @@ const ACT = {
   drawstart: () => drawStart(),
   drawskip: () => drawSkip(),
   moveteam: d => { const S = H.S, ti = teamIdx(S, d.id); if (ti < 0) return; S.teams[ti].members = S.teams[ti].members.filter(x => x !== d.id); S.teams[(ti + 1) % S.teams.length].members.push(d.id); teamsOrder(S); commit(); },
-  psel: d => { P.sel = +d.i; P.rkey = null; renderPlayer(); },
   pcard: d => { const i = +d.i, need = P.view.need || 1, pk = P.picks = P.picks || [], k = pk.indexOf(i);
     if (need === 1) P.picks = [i]; else if (k >= 0) pk.splice(k, 1); else if (pk.length < need) pk.push(i); else pk[need - 1] = i;
     P.rkey = null; renderPlayer(); },
   psubmit: () => { const pk = P.picks || [], cards = pk.map(i => P.view.hand[i]); if (!cards.length || cards.length !== (P.view.need || 1) || cards.some(c => c == null)) return; P.picks = []; sendAct({ type: 'submit', cards, risk: P.risk }); },
-  ppick: () => { if (P.sel == null) return; sendAct({ type: 'pick', idx: P.sel }); P.sel = null; },
   luck: (d, b) => { P.risk = !P.risk; b.classList.toggle('on', P.risk); b.setAttribute('aria-pressed', P.risk); riskButtons(); if (P.view && P.view.screen === 'quiz') sendAct({ type: 'risk', on: P.risk }); },
   avopen: () => avPicker(),
   reloadnew: () => reloadFresh(),

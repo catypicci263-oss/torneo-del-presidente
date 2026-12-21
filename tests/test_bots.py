@@ -65,7 +65,7 @@ async def main():
         ok(await state('H.S.teams.map(t => t.members.length).join()') == '2,2', 'squadre 2+2 con i bot')
         await pg.tap('[data-act=setmode][data-m=ffa]'); await pg.wait_for_timeout(100)
 
-        # --- Coco Rido: un round da giudice e uno da giocatore (l'ordine dipende dalla ruota) ---
+        # --- Coco Rido: il giudice è sempre l'host; giocano tutti ---
         await pg.tap('[data-act=gspin]')
         ok(await until("H.sel !== null", 8000), 'la ruota dei giochi sceglie: ' + str(await state('H.sel')))
         await shot('b_gwheel.png')
@@ -73,18 +73,19 @@ async def main():
         await pg.tap('[data-act=start]'); await tab('me')
         for rnd in range(2):
             await pg.wait_for_timeout(200)
-            if await state("H.S.game.judge === P.pid"):
-                ok(await until("H.S.game.phase === 'judge'"), 'Coco: i bot giocano le carte da soli')
-                await pg.wait_for_timeout(200)
-                await pg.tap('[data-act=psel][data-i="0"]'); await pg.tap('[data-act=ppick]'); await pg.wait_for_timeout(200)
-                ok(await state("H.S.game.phase") == 'result', 'Coco: ho scelto la vincitrice')
-            else:
-                await pg.tap('[data-act=pcard][data-i="0"]')
-                if not await pg.is_visible('[data-act=psubmit]'): await pg.tap('[data-act=pcard][data-i="1"]')
-                await pg.tap('[data-act=psubmit]')
-                ok(await until("H.S.game.phase === 'result'"), 'Coco: i bot giocano e il bot giudice sceglie da solo')
-            ok(await pg.is_visible('#tbar [data-tab=host] .dot'), 'pallino sul telefono host: tocca all\'host')
-            if rnd == 0: await tab('host'); await pg.tap('[data-act=hg][data-a=next]'); await tab('me')
+            await pg.tap('[data-act=pcard][data-i="0"]')
+            if not await pg.is_visible('[data-act=psubmit]'): await pg.tap('[data-act=pcard][data-i="1"]')
+            await pg.tap('[data-act=psubmit]')
+            ok(await until("H.S.game.phase === 'judge'"), 'Coco: i bot giocano le carte da soli, si passa all\'host')
+            await pg.wait_for_timeout(1500)
+            ok(await state("H.S.game.phase") == 'judge', 'Coco: i bot non scelgono la vincente')
+            ok(await pg.is_visible('#tbar [data-tab=host] .dot'), 'pallino sul telefono host: tocca all\'host giudicare')
+            await tab('host')
+            ok(await pg.locator('[data-act=hg][data-a=pick]').count() == 4, 'Coco: l\'host vede le 4 risposte con il bottone Vince')
+            await pg.tap('[data-act=hg][data-a=pick] >> nth=0'); await pg.wait_for_timeout(200)
+            ok(await state("H.S.game.phase") in ('result', 'over'), 'Coco: l\'host ha scelto la vincitrice')
+            if rnd == 0: await pg.tap('[data-act=hg][data-a=next]')
+            await tab('me')
         await shot('b_coco_result.png')
 
         # --- Il Tabellone ---

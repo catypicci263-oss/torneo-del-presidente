@@ -10,8 +10,12 @@
   }
   Panorama.prototype.setPano = function (id) { const ch = id !== this.pano; this.pano = id; const t = this.el.querySelector('.fakesv'); if (t) t.textContent = 'Panorama ' + id; if (ch) (this.ls.pano_changed || []).forEach(f => f()); };
   Panorama.prototype.getPano = function () { return this.pano; };
-  Panorama.prototype.setPov = function (p) { this.pov = p; };
-  Panorama.prototype.setZoom = function () {};
+  Panorama.prototype.setPov = function (p) { this.pov = p; (this.ls.pov_changed || []).forEach(f => f()); };
+  Panorama.prototype.getPov = function () { return this.pov; };
+  Panorama.prototype.setZoom = function (z) { this.zoom = z; };
+  Panorama.prototype.getZoom = function () { return this.zoom || 0; };
+  /* posizione: dal nome del panorama finto (P45.1234_9.1234), altrimenti nessuna */
+  Panorama.prototype.getPosition = function () { const m = /^P(-?[\d.]+)_(-?[\d.]+)$/.exec(this.pano || ''); return m ? new LatLng(+m[1], +m[2]) : null; };
   Panorama.prototype.setVisible = function () {};
   Panorama.prototype.setOptions = function (o) { Object.assign(this.opts, o); };
   Panorama.prototype.addListener = function (n, f) { (this.ls[n] = this.ls[n] || []).push(f); return { remove() {} }; };
