@@ -125,7 +125,7 @@ Vedi `DESIGN.md`. In breve: stile "app party" giocoso (riferimento di cura: Gart
 
 ## Problemi aperti
 
-- Dove siamo?: la chiave Google dell'utente è nel file (`GMAPS_KEY`) e Street View vero è stato provato dall'ambiente di sviluppo (Italia e mondo, malus compreso). Da fare: nella console Google limitare la chiave al sito ("Siti web": `https://catypicci263-oss.github.io/*`); per ora ha solo la restrizione alle API. `SV_COUNTRIES` è un elenco a memoria dei paesi coperti: se un paese non ha strade si riprova altrove. I test partono con `GMAPS_KEY=''` e usano un Google finto.
+- Dove siamo?: la chiave Google dell'utente è nel file (`GMAPS_KEY`) e Street View vero è stato provato dall'ambiente di sviluppo (Italia e mondo, malus compreso). La chiave è limitata al sito (`https://catypicci263-oss.github.io/*`) e a Maps JavaScript API: funziona solo dal sito pubblicato, non da `localhost` né dal file aperto da solo (lì si gioca con le foto). Provato dal sito il 21 dicembre: Street View in Italia e malus funzionano. `SV_COUNTRIES` è un elenco a memoria dei paesi coperti: se un paese non ha strade si riprova altrove. I test partono con `GMAPS_KEY=''` e usano un Google finto.
 - Che anno è? ha solo 15 foto: aggiungerne (foto storiche libere con anno e luogo noti).
 
 - Con i dati mobili (4G/5G) la connessione WebRTC diretta può fallire: ci sono i server di appoggio pubblici di PeerJS; per un server proprio (account Metered Open Relay, 20 GB/mese gratis) mettere le credenziali in `EXTRA_ICE`.
