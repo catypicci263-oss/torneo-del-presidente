@@ -92,10 +92,13 @@ async def main():
         await tab('me')
         await pg.wait_for_timeout(200)
         for k in range(3):
-            if await state("H.S.game.picker === P.pid"):
-                await pg.locator('[data-act=qpick]').first.tap()
-                ok('Tocca a te' in await pg.inner_text('#app'), 'Tabellone: al mio turno rispondo io')
-            else: ok(await until("H.S.game.phase === 'q'"), 'Tabellone: il bot di turno sceglie la casella')
+            mine = await state("H.S.game.picker === P.pid")
+            ok(await pg.locator('.board button.cell').count() == 0, 'Tabellone: sul mio telefono il tabellone è bloccato')
+            await pg.wait_for_timeout(1500)
+            ok(await state("H.S.game.phase") == 'pick', 'Tabellone: i bot non scelgono la casella da soli')
+            await tab('host'); await pg.locator('.board button.cell').first.tap(); await tab('me')
+            if mine: ok('Tocca a te' in await pg.inner_text('#app'), 'Tabellone: al mio turno rispondo io')
+            else: ok(await state("H.S.game.phase") == 'q', 'Tabellone: l\'host sceglie la casella per il bot di turno')
             await pg.wait_for_timeout(200)
             ans = await state('Quiz.q(H.S.game).ans')
             mine = await pg.evaluate("(() => { const c = document.getElementById('app').cloneNode(true); c.querySelectorAll('.scores,.plist,.board').forEach(e => e.remove()); document.body.appendChild(c); const s = c.innerText; c.remove(); return s; })()")

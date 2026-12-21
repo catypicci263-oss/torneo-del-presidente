@@ -29,7 +29,7 @@ async def main():
             ok(await side_by_side(pg, '.split.lobby>.sa', '.split.lobby>.sb') == tab, f'{name}: lobby host {"su due colonne" if tab else "in colonna"}')
             for g, stage in [('geo', '.photo'), ('time', '.photo'), ('auction', '.artstage'), ('quiz', None), ('coco', '.bcard')]:
                 js = "H.S.game=null; H.S.settings.geoTimer=0; H.S.settings.timeTimer=0; GAMES.%s.start(H.S);" % g
-                if g == 'quiz': js += "H.S.game.picker=P.pid; GAMES.quiz.onAction(H.S,P.pid,{type:'pick',c:0,v:1});"
+                if g == 'quiz': js += "H.S.game.picker=P.pid; GAMES.quiz.hostAction(H.S,'pick',{c:0,v:1});"
                 await pg.evaluate(js + "commit(); setTab('me')"); await pg.wait_for_timeout(900)
                 st = stage or '.qcard'
                 sbs = await side_by_side(pg, '.split.duo>.sa', '.split.duo>.sb') if await pg.locator('.split.duo').count() else False

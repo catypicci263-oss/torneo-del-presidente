@@ -294,10 +294,10 @@ details > summary .cnt{font:900 15px var(--font);color:var(--mut)}
 /* ---- punteggi ---- */
 .scores{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--ink);padding:10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:flex;gap:8px;overflow-x:auto;z-index:4;scrollbar-width:none}
 .scores::-webkit-scrollbar{display:none}
-.scores span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:var(--soft);border:2px solid transparent;border-radius:999px;padding:3px 12px 3px 4px;font-size:15px;font-weight:900}
-.scores span b{font:400 18px/1 var(--display);font-variant-numeric:tabular-nums}
-.scores span.me{background:var(--yellow-soft);border-color:var(--ink)}
-.scores span.tm{background:var(--c);border-color:var(--ink);padding-left:12px}
+.scores>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:var(--soft);border:2px solid transparent;border-radius:999px;padding:3px 12px 3px 4px;font-size:15px;font-weight:900}
+.scores>span b{font:400 18px/1 var(--display);font-variant-numeric:tabular-nums}
+.scores>span.me{background:var(--yellow-soft);border-color:var(--ink)}
+.scores>span.tm{background:var(--c);border-color:var(--ink);padding-left:12px}
 .has-sticky .scores{display:none}
 .res li{flex-wrap:nowrap;padding:8px 12px 8px 8px}
 .res .g{display:block;color:var(--mut);font-size:14px;font-weight:800;white-space:normal}
@@ -356,7 +356,7 @@ div.wcard{cursor:default}
 @media (max-width:719px){.board.c5 .cat,.board.c6 .cat{font-size:10px;letter-spacing:0;text-transform:none;hyphens:auto;overflow-wrap:anywhere;padding:4px 2px;line-height:1.1;min-height:62px}.board.c6{gap:4px}.board.c6 .cell{font-size:19px}}
 .board button.cell:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .board .cell.used{background:transparent;border-style:dashed;border-color:rgba(31,24,70,.35);box-shadow:none;color:transparent}
-.board.mine button.cell{background:var(--yellow)}
+.board.locked .cell{cursor:default;pointer-events:none}
 .board-wrap{background:#fff;border:3px solid var(--ink);border-radius:var(--r-lg);padding:10px;box-shadow:0 6px 0 var(--ink)}
 .qcard{background:#fff;border:3px solid var(--ink);border-radius:var(--r-lg);padding:20px 18px;margin:10px 0 14px;box-shadow:0 6px 0 var(--ink)}
 .qcard .qmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -1313,30 +1313,32 @@ const COCO_WHITE = [
 /* ============ Opere per The Auction Game ============
    Prezzi: vendite all'asta, in milioni di dollari (valore nominale, commissioni incluse), fonte Wikipedia.
    w = titoli di pagine Wikipedia per l'immagine, q = ricerca di riserva su Wikimedia Commons. */
+/* p = prezzo in euro: aggiudicazioni vere (in dollari) convertite a 0,86 € per dollaro e arrotondate ai 100.000 €
+   (scelta dell'utente: si gioca in euro, cifra intera) */
 const ARTS = [
-{t:'Salvator Mundi',a:'Leonardo da Vinci',y:'c. 1500',p:450.3,s:"Christie's New York, 2017",w:['Salvator Mundi (Leonardo)'],q:'Salvator Mundi Leonardo'},
-{t:'Ritratto di Elisabeth Lederer',a:'Gustav Klimt',y:'1914–16',p:236.4,s:"Sotheby's New York, 2025",w:['Portrait of Elisabeth Lederer'],q:'Klimt Elisabeth Lederer'},
-{t:'Nu couché',a:'Amedeo Modigliani',y:'1917–18',p:170.4,s:"Christie's New York, 2015",w:['Nu couché (Modigliani)','Nu couché'],q:'Modigliani Nu couché 1917 Christie'},
-{t:'Nu couché (sur le côté gauche)',a:'Amedeo Modigliani',y:'1917',p:157.2,s:"Sotheby's New York, 2018",w:[],q:'Modigliani Nu couché sur le côté gauche'},
-{t:'La Montagne Sainte-Victoire',a:'Paul Cézanne',y:'1888–90',p:137.7,s:"Christie's New York, 2022",w:[],q:'Cézanne Montagne Sainte-Victoire 1888 1890'},
-{t:'Verger avec cyprès',a:'Vincent van Gogh',y:'1888',p:117.1,s:"Christie's New York, 2022",w:['Orchard with Cypresses'],q:'Van Gogh Orchard with Cypresses 1888'},
-{t:'Dama con ventaglio',a:'Gustav Klimt',y:'1917–18',p:108.4,s:"Sotheby's Londra, 2023",w:['Lady with a Fan (Klimt)','Dame mit Fächer'],q:'Klimt Dame mit Fächer'},
-{t:'Maternité II',a:'Paul Gauguin',y:'1899',p:105.7,s:"Christie's New York, 2022",w:[],q:'Gauguin Maternité 1899'},
-{t:'Bosco di betulle',a:'Gustav Klimt',y:'1903',p:104.5,s:"Christie's New York, 2022",w:['Birch Forest (Klimt)'],q:'Klimt Birkenwald 1903'},
-{t:'Giovane con medaglione',a:'Sandro Botticelli',y:'c. 1480',p:92.2,s:"Sotheby's New York, 2021",w:['Young Man Holding a Roundel','Portrait of a Young Man Holding a Roundel'],q:'Botticelli Young Man Holding a Roundel'},
-{t:'Prato fiorito',a:'Gustav Klimt',y:'1908',p:86.0,s:"Sotheby's New York, 2025",w:[],q:'Klimt Blühende Wiese 1908'},
-{t:'Composizione suprematista',a:'Kazimir Malevič',y:'1916',p:85.8,s:"Christie's New York, 2018",w:[],q:'Malevich Suprematist Composition 1916'},
-{t:'Ritratto del dottor Gachet',a:'Vincent van Gogh',y:'1890',p:82.5,s:"Christie's New York, 1990",w:['Portrait of Dr. Gachet'],q:'Van Gogh Portrait of Dr Gachet'},
-{t:'Laboureur dans un champ',a:'Vincent van Gogh',y:'1889',p:81.3,s:"Christie's New York, 2017",w:[],q:'Van Gogh Laboureur dans un champ 1889'},
-{t:'Odalisca distesa con magnolie',a:'Henri Matisse',y:'1923',p:80.8,s:"Christie's New York, 2018",w:[],q:'Matisse Odalisque couchée aux magnolias'},
-{t:'Bal du moulin de la Galette (versione piccola)',a:'Pierre-Auguste Renoir',y:'1876',p:78.1,s:"Sotheby's New York, 1990",w:['Bal du moulin de la Galette'],q:'Renoir Bal du moulin de la Galette'},
-{t:'Strage degli innocenti',a:'Pieter Paul Rubens',y:'1610–12',p:76.7,s:"Sotheby's Londra, 2002",w:['Massacre of the Innocents (Rubens)'],q:'Rubens Massacre of the Innocents Toronto'},
-{t:'Autoritratto senza barba',a:'Vincent van Gogh',y:'1889',p:71.5,s:"Christie's New York, 1998",w:['Self-Portrait without Beard',"Portrait de l'Artiste sans Barbe"],q:"Van Gogh Portrait de l'artiste sans barbe"},
-{t:'Cabanes de bois parmi les oliviers et cyprès',a:'Vincent van Gogh',y:'1889',p:71.4,s:"Christie's New York, 2021",w:[],q:'Van Gogh Cabanes de bois parmi les oliviers et cyprès'},
-{t:'La belle Romaine',a:'Amedeo Modigliani',y:'1917',p:69.0,s:"Sotheby's New York, 2010",w:[],q:'Modigliani La Belle Romaine'},
-{t:'Primavera (Jeanne)',a:'Édouard Manet',y:'1881',p:65.1,s:"Christie's New York, 2014",w:['Spring (Manet)'],q:'Manet Jeanne Spring 1881'},
-{t:'Iris',a:'Vincent van Gogh',y:'1889',p:53.9,s:"Sotheby's New York, 1987",w:['Irises (painting)'],q:'Van Gogh Irises 1889'},
-{t:'Ritratto di alabardiere',a:'Pontormo',y:'1528–30',p:35.2,s:"Christie's New York, 1989",w:['Portrait of a Halberdier'],q:'Pontormo Portrait of a Halberdier'}
+{t:'Salvator Mundi',a:'Leonardo da Vinci',y:'c. 1500',p:387300000,s:"Christie's New York, 2017",w:['Salvator Mundi (Leonardo)'],q:'Salvator Mundi Leonardo'},
+{t:'Ritratto di Elisabeth Lederer',a:'Gustav Klimt',y:'1914–16',p:203300000,s:"Sotheby's New York, 2025",w:['Portrait of Elisabeth Lederer'],q:'Klimt Elisabeth Lederer'},
+{t:'Nu couché',a:'Amedeo Modigliani',y:'1917–18',p:146500000,s:"Christie's New York, 2015",w:['Nu couché (Modigliani)','Nu couché'],q:'Modigliani Nu couché 1917 Christie'},
+{t:'Nu couché (sur le côté gauche)',a:'Amedeo Modigliani',y:'1917',p:135200000,s:"Sotheby's New York, 2018",w:[],q:'Modigliani Nu couché sur le côté gauche'},
+{t:'La Montagne Sainte-Victoire',a:'Paul Cézanne',y:'1888–90',p:118400000,s:"Christie's New York, 2022",w:[],q:'Cézanne Montagne Sainte-Victoire 1888 1890'},
+{t:'Verger avec cyprès',a:'Vincent van Gogh',y:'1888',p:100700000,s:"Christie's New York, 2022",w:['Orchard with Cypresses'],q:'Van Gogh Orchard with Cypresses 1888'},
+{t:'Dama con ventaglio',a:'Gustav Klimt',y:'1917–18',p:93200000,s:"Sotheby's Londra, 2023",w:['Lady with a Fan (Klimt)','Dame mit Fächer'],q:'Klimt Dame mit Fächer'},
+{t:'Maternité II',a:'Paul Gauguin',y:'1899',p:90900000,s:"Christie's New York, 2022",w:[],q:'Gauguin Maternité 1899'},
+{t:'Bosco di betulle',a:'Gustav Klimt',y:'1903',p:89900000,s:"Christie's New York, 2022",w:['Birch Forest (Klimt)'],q:'Klimt Birkenwald 1903'},
+{t:'Giovane con medaglione',a:'Sandro Botticelli',y:'c. 1480',p:79300000,s:"Sotheby's New York, 2021",w:['Young Man Holding a Roundel','Portrait of a Young Man Holding a Roundel'],q:'Botticelli Young Man Holding a Roundel'},
+{t:'Prato fiorito',a:'Gustav Klimt',y:'1908',p:74000000,s:"Sotheby's New York, 2025",w:[],q:'Klimt Blühende Wiese 1908'},
+{t:'Composizione suprematista',a:'Kazimir Malevič',y:'1916',p:73800000,s:"Christie's New York, 2018",w:[],q:'Malevich Suprematist Composition 1916'},
+{t:'Ritratto del dottor Gachet',a:'Vincent van Gogh',y:'1890',p:71000000,s:"Christie's New York, 1990",w:['Portrait of Dr. Gachet'],q:'Van Gogh Portrait of Dr Gachet'},
+{t:'Laboureur dans un champ',a:'Vincent van Gogh',y:'1889',p:69900000,s:"Christie's New York, 2017",w:[],q:'Van Gogh Laboureur dans un champ 1889'},
+{t:'Odalisca distesa con magnolie',a:'Henri Matisse',y:'1923',p:69500000,s:"Christie's New York, 2018",w:[],q:'Matisse Odalisque couchée aux magnolias'},
+{t:'Bal du moulin de la Galette (versione piccola)',a:'Pierre-Auguste Renoir',y:'1876',p:67200000,s:"Sotheby's New York, 1990",w:['Bal du moulin de la Galette'],q:'Renoir Bal du moulin de la Galette'},
+{t:'Strage degli innocenti',a:'Pieter Paul Rubens',y:'1610–12',p:66000000,s:"Sotheby's Londra, 2002",w:['Massacre of the Innocents (Rubens)'],q:'Rubens Massacre of the Innocents Toronto'},
+{t:'Autoritratto senza barba',a:'Vincent van Gogh',y:'1889',p:61500000,s:"Christie's New York, 1998",w:['Self-Portrait without Beard',"Portrait de l'Artiste sans Barbe"],q:"Van Gogh Portrait de l'artiste sans barbe"},
+{t:'Cabanes de bois parmi les oliviers et cyprès',a:'Vincent van Gogh',y:'1889',p:61400000,s:"Christie's New York, 2021",w:[],q:'Van Gogh Cabanes de bois parmi les oliviers et cyprès'},
+{t:'La belle Romaine',a:'Amedeo Modigliani',y:'1917',p:59300000,s:"Sotheby's New York, 2010",w:[],q:'Modigliani La Belle Romaine'},
+{t:'Primavera (Jeanne)',a:'Édouard Manet',y:'1881',p:56000000,s:"Christie's New York, 2014",w:['Spring (Manet)'],q:'Manet Jeanne Spring 1881'},
+{t:'Iris',a:'Vincent van Gogh',y:'1889',p:46400000,s:"Sotheby's New York, 1987",w:['Irises (painting)'],q:'Van Gogh Irises 1889'},
+{t:'Ritratto di alabardiere',a:'Pontormo',y:'1528–30',p:30300000,s:"Christie's New York, 1989",w:['Portrait of a Halberdier'],q:'Pontormo Portrait of a Halberdier'}
 ];
 const IMGCACHE = {};
 async function resolveImages(items) {
@@ -1993,7 +1995,15 @@ const TIMER_OPTS = [[0, 'Nessun limite'], [30, '30 secondi'], [45, '45 secondi']
 const GEO_TIMER_OPTS = [[0, 'Nessun limite'], [60, '1 minuto'], [90, '1 minuto e mezzo'], [120, '2 minuti'], [180, '3 minuti'], [300, '5 minuti']];
 
 /* ============ The Auction Game ============ */
-const fmtUSD = m => m >= 1000 ? '$' + (m / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' miliardi' : '$' + m.toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' milioni';
+/* cifre con i puntini delle migliaia (anche 4 cifre: 8.500) */
+const fmtNum = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const fmtEUR = n => fmtNum(n) + ' €';
+/* la cifra a parole, sotto il campo dell'offerta */
+function eurWords(n) {
+  const f = (x, d) => x.toLocaleString('it-IT', { maximumFractionDigits: d });
+  return n >= 9.995e8 ? (f(n / 1e9, 2) === '1' ? 'un miliardo' : f(n / 1e9, 2) + ' miliardi') + ' di euro' : n >= 999500 ? (f(n / 1e6, 2) === '1' ? 'un milione' : f(n / 1e6, 2) + ' milioni') + ' di euro'
+    : n >= 1000 ? (f(n / 1000, 1) === '1' ? 'mille' : f(n / 1000, 1) + ' mila') + ' euro' : f(n, 0) + ' euro';
+}
 const artSrc = a => emb(a.ek) || a.img || null;
 function artFrame(a) {
   const src = artSrc(a);
@@ -2009,7 +2019,7 @@ const Auction = roundGame({
   after: g => resolveImages(g.items.filter(a => !a.ek)).then(() => { if (H && H.S.game === g) commit(); }),
   itemView: a => ({ t: a.t, a: a.a, y: a.y, s: a.s, img: a.ek ? null : a.img, ek: a.ek }),
   answerView: a => ({ price: a.p }),
-  parse: x => { const v = Number(x); return v > 0 && v <= 1e6 ? Math.round(v * 10) / 10 : null; },
+  parse: x => { const v = Math.round(Number(x)); return v >= 1 && v <= 1e12 ? v : null; },
   score(a, rows) {
     const price = a.p;
     rows.forEach(r => r.err = Math.abs(Math.log(r.guess / price)));
@@ -2025,21 +2035,21 @@ const Auction = roundGame({
     });
   },
   stageHTML: v => `<div class="artstage">${artFrame(v.item)}</div>`,
-  secretHTML: a => `<div class="secret"><span>Prezzo reale, lo vedi solo tu</span><b>${fmtUSD(a.p)}</b></div>`,
-  inputHTML: (v, luck) => `<div class="card" style="margin-top:20px"><h2>Quanto è stata pagata?</h2><label class="muted" for="aguess">Scrivi la cifra in milioni di dollari</label>
-    <div class="money"><span>$</span><input id="aguess" inputmode="decimal" enterkeyhint="send" autocomplete="off" placeholder="es. 120" value="${esc(P.draft || '')}"><span>mln</span></div>
+  secretHTML: a => `<div class="secret"><span>Prezzo reale, lo vedi solo tu</span><b>${fmtEUR(a.p)}</b></div>`,
+  inputHTML: (v, luck) => `<div class="card" style="margin-top:20px"><h2>Quanto è stata pagata?</h2><label class="muted" for="aguess">Scrivi la cifra intera in euro</label>
+    <div class="money"><input id="aguess" inputmode="numeric" pattern="[0-9.]*" enterkeyhint="send" autocomplete="off" placeholder="es. 2.500.000" value="${esc(P.draft || '')}"><span>€</span></div>
     <div class="hint" id="aprev" aria-live="polite">${P.draft ? Auction.preview(P.draft) : '&nbsp;'}</div>${luck}<button class="btn big ${P.risk ? 'danger' : ''}" data-act="aguess">Fai l'offerta</button></div>`,
-  doneText: m => `Hai offerto <b>${fmtUSD(m)}</b>`,
-  guessText: m => 'offerta ' + fmtUSD(m),
-  revealHTML: v => `<div class="reveal"><small>${I('gavel')}Aggiudicato a</small><div class="big">${fmtUSD(v.answer.price)}</div></div>`,
+  doneText: m => `Hai offerto <b>${fmtEUR(m)}</b>`,
+  guessText: m => 'offerta ' + fmtEUR(m),
+  revealHTML: v => `<div class="reveal"><small>${I('gavel')}Aggiudicato a</small><div class="big">${fmtEUR(v.answer.price)}</div></div>`,
   samePage: v => { const img = $app.querySelector('.frame img'); return (img ? img.getAttribute('src') : null) === artSrc(v.item); },
   collect() {
-    const el = document.getElementById('aguess'); const n = Number(String(el ? el.value : P.draft || '').replace(',', '.').replace(/[^0-9.]/g, ''));
-    if (!(n > 0)) { toast('Scrivi una cifra in milioni, es. 85'); return null; }
+    const el = document.getElementById('aguess'); const n = Number(String(el ? el.value : P.draft || '').replace(/\D/g, ''));
+    if (!(n > 0)) { toast('Scrivi la cifra in euro, es. 2.500.000'); return null; }
     el && el.blur(); return n;
   }
 });
-Auction.preview = s => { const n = Number(String(s).replace(',', '.')); return n > 0 ? '= ' + fmtUSD(n) : 'Scrivi solo il numero, es. 85 o 12,5'; };
+Auction.preview = s => { const n = Number(String(s).replace(/\D/g, '')); return n > 0 ? '= ' + eurWords(n) : 'Scrivi solo il numero: i puntini li metto io'; };
 
 /* ============ Mappa del mondo incorporata ============
    Dati Natural Earth (pubblico dominio) nel blocco <script type="text/plain" id="worldmap">: confini (50m, semplificati),
@@ -2624,8 +2634,8 @@ const Quiz = {
   q: g => g.cats[g.cur.ci].qs[g.cur.vi],
   onAction(S, pid, a) {
     const g = S.game;
-    if (a.type === 'pick' && g.phase === 'pick' && pid === g.picker) Quiz.pick(S, a.c | 0, a.v | 0);
-    else if (a.type === 'risk' && g.phase === 'q' && pid === g.picker) g.risk = !!a.on && luckLeft(S, pid) > 0;
+    /* la casella la sceglie solo l'host (scelta dell'utente): chi ha il turno la dice a voce */
+    if (a.type === 'risk' && g.phase === 'q' && pid === g.picker) g.risk = !!a.on && luckLeft(S, pid) > 0;
   },
   /* l'host ascolta la risposta a voce e decide */
   judge(S, ok) {
@@ -2658,12 +2668,11 @@ const Quiz = {
     return v;
   },
   boardHTML(b, mode) {
-    let h = `<div class="board-wrap"><div class="board c${b.cats.length} ${mode === 'mine' ? 'mine' : ''}" style="grid-template-columns:repeat(${b.cats.length},minmax(0,1fr))">`;
+    let h = `<div class="board-wrap"><div class="board c${b.cats.length} ${mode === 'view' ? 'locked' : ''}" style="grid-template-columns:repeat(${b.cats.length},minmax(0,1fr))">`;
     h += b.cats.map(c => `<div class="cat" style="--c:${c.color}">${esc(c.name)}</div>`).join('');
     for (let vi = 0; vi < 5; vi++) for (let ci = 0; ci < b.cats.length; ci++) {
       const used = b.used[ci][vi], val = (vi + 1) * 100;
       if (used) h += `<div class="cell used" aria-label="già giocata">${val}</div>`;
-      else if (mode === 'mine') h += `<button class="cell" data-act="qpick" data-c="${ci}" data-v="${vi}" aria-label="${esc(b.cats[ci].name)} per ${val}">${val}</button>`;
       else if (mode === 'host') h += `<button class="cell" data-act="hg" data-a="pick" data-c="${ci}" data-v="${vi}" aria-label="${esc(b.cats[ci].name)} per ${val}">${val}</button>`;
       else h += `<div class="cell">${val}</div>`;
     }
@@ -2679,8 +2688,8 @@ const Quiz = {
     if (v.phase === 'over') return finalHTML(v.standings) + `<div class="hint center">Aspetta l'host per il prossimo gioco</div>`;
     let h = Quiz.head(v);
     if (v.phase === 'pick') {
-      h += v.isPicker ? `<div class="notice judge">${I('star')}<span>Tocca a te: scegli categoria e valore.</span></div>` + Quiz.boardHTML(v.board, 'mine')
-        : `<div class="hint">È il turno di ${esc(v.pickerName)}: sta scegliendo la casella…</div>` + Quiz.boardHTML(v.board, 'view');
+      h += (v.isPicker ? `<div class="notice judge">${I('star')}<span><b>Tocca a te:</b> di' ad alta voce categoria e valore. La casella la tocca l'host.</span></div>`
+        : `<div class="hint">È il turno di ${esc(v.pickerName)}: dice la casella all'host…</div>`) + Quiz.boardHTML(v.board, 'view');
     } else if (v.phase === 'q') {
       h += Quiz.qcard(v.q);
       if (v.isPicker) { P.risk = !!v.riskOn; h += `<div class="notice judge big-notice">${I('signal')}<span><b>Tocca a te!</b> Di' la risposta ad alta voce: l'host decide se è giusta.</span></div>` + luckToggle(v, Quiz.luckRule); }
@@ -2698,7 +2707,7 @@ const Quiz = {
     const v = Quiz.view(S, null);
     let h = Quiz.head(v);
     if (g.phase === 'pick') {
-      return h + `<div class="hint">Sceglie ${esc(v.pickerName)}. Se serve, puoi scegliere tu al suo posto.</div>` + Quiz.boardHTML(v.board, 'host') +
+      return h + `<div class="notice judge">${I('star')}<span>Turno di <b>${esc(v.pickerName)}</b>: fatti dire categoria e valore e tocca la casella.</span></div>` + Quiz.boardHTML(v.board, 'host') +
         `<div class="btns"><button class="btn ghost" data-act="hg" data-a="end" data-ask="Chiudere il tabellone e mostrare la classifica?">Chiudi e mostra la classifica</button></div>`;
     }
     const q = Quiz.q(g);
@@ -3326,7 +3335,7 @@ function wheelFocus(spin, wrapSel) {
 
 /* ============ GIOCATORE ============ */
 /* versione della pagina: l'host la manda a tutti; chi ne ha una diversa (pagina vecchia rimasta salvata) vede un avviso */
-const VERSION = '2026-12-21.1';
+const VERSION = '2026-12-21.2';
 async function reloadFresh() {
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
@@ -3511,7 +3520,7 @@ function myTurn(v) {
   if (v.screen === 'bomb') return v.isHolder && v.phase === 'play';
   return v.phase === 'guess' && !v.done;
 }
-function hostTurn() { const g = H.S.game; return !!g && (['result', 'reveal', 'rev', 'over', 'error'].includes(g.phase) || (g.type === 'quiz' && g.phase === 'q')); }
+function hostTurn() { const g = H.S.game; return !!g && (['result', 'reveal', 'rev', 'over', 'error'].includes(g.phase) || (g.type === 'quiz' && (g.phase === 'q' || g.phase === 'pick'))); }
 function renderTabs() {
   const b = document.getElementById('tbar');
   if (!TEST) { b.hidden = true; b.innerHTML = ''; return; }
@@ -3546,12 +3555,6 @@ function botMove(S, id) {
     return list.length ? { key: 'b' + g.turn, wait: wait(1.5, Math.min(6, g.secs - 1)), act: { type: 'word', w: pickOne(list.slice(0, 400)) } } : null;
   }
   if (g.type === 'quiz') {
-    const n = g.qn;
-    if (g.phase === 'pick' && id === g.picker) {
-      const free = []; g.cats.forEach((c, ci) => c.qs.forEach((q, vi) => { if (!g.used[ci + '-' + vi]) free.push([ci, vi]); }));
-      if (!free.length) return null;
-      const [c, v] = pickOne(free); return { key: 'q' + n + 'p', wait: wait(2, 4), act: { type: 'pick', c, v } };
-    }
     /* nel Tabellone il bot a volte tenta la fortuna; la risposta la giudica l'host */
     if (g.phase === 'q' && id === g.picker && !g.risk && luckLeft(S, id) > 0 && botRoll(id + 'r' + g.qn) < 0.25)
       return { key: 'q' + g.qn + 'r', wait: wait(1, 3), act: { type: 'risk', on: true } };
@@ -3559,7 +3562,7 @@ function botMove(S, id) {
   }
   if (g.phase === 'guess' && g.items && g.items[g.idx] && !g.guesses[id]) {
     const it = g.items[g.idx]; let v;
-    if (g.type === 'auction') v = Math.max(0.1, Math.round(it.p * Math.exp((r() - 0.5) * 2) * 10) / 10);
+    if (g.type === 'auction') v = Math.max(1000, Math.round(it.p * Math.exp((r() - 0.5) * 2) / 1000) * 1000);
     else if (g.type === 'geo') { const d = pickOne([2, 6, 15, 30]) * (it.zone === 'italy' ? 0.05 : it.zone === 'europe' ? 0.3 : 1); v = { lat: Math.max(-85, Math.min(85, it.lat + (r() - 0.5) * 2 * d)), lng: it.lng + (r() - 0.5) * 2 * d }; }
     else if (g.type === 'time') { const d = pickOne([1, 4, 12, 30]); v = { y: Math.min(YEAR_MAX, Math.max(YEAR_MIN, Math.round(it.y + (r() + r() + r() - 1.5) * 16))), lat: Math.max(-85, Math.min(85, it.lat + (r() - 0.5) * 2 * d)), lng: it.lng + (r() - 0.5) * 2 * d }; }
     else return null;
@@ -3669,7 +3672,6 @@ const ACT = {
   psubmit: () => { const pk = P.picks || [], cards = pk.map(i => P.view.hand[i]); if (!cards.length || cards.length !== (P.view.need || 1) || cards.some(c => c == null)) return; P.picks = []; sendAct({ type: 'submit', cards, risk: P.risk }); },
   ppick: () => { if (P.sel == null) return; sendAct({ type: 'pick', idx: P.sel }); P.sel = null; },
   luck: (d, b) => { P.risk = !P.risk; b.classList.toggle('on', P.risk); b.setAttribute('aria-pressed', P.risk); riskButtons(); if (P.view && P.view.screen === 'quiz') sendAct({ type: 'risk', on: P.risk }); },
-  qpick: d => sendAct({ type: 'pick', c: +d.c, v: +d.v }),
   avopen: () => avPicker(),
   reloadnew: () => reloadFresh(),
   mapopen: () => { P.mapOpen = true; const m = $app.querySelector('.mapsheet'); if (m) m.classList.add('open'); },
@@ -3687,7 +3689,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => {
   if (!P) return;
-  if (e.target.id === 'aguess') { P.draft = e.target.value; const pv = document.getElementById('aprev'); if (pv) pv.textContent = Auction.preview(P.draft); }
+  if (e.target.id === 'aguess') { const d = e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 13); e.target.value = d ? fmtNum(d) : ''; P.draft = e.target.value; const pv = document.getElementById('aprev'); if (pv) pv.textContent = Auction.preview(P.draft); }
   if (e.target.id === 'tyear') { P.draft = e.target.value; const yv = document.getElementById('yv'); if (yv) yv.textContent = e.target.value; }
 });
 setInterval(() => {
