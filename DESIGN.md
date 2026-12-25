@@ -48,3 +48,7 @@ Strategia: **un colore pieno che domina** (viola `--bg #5b3fe4` con motivo di do
 ## Icone
 
 Set SVG unico (`ICONS`, tratto 2,5, griglia 24, `currentColor`), chiamato con `I('nome')`. Niente emoji nell'interfaccia.
+
+## Tema di Natale
+
+Stesso stile "adesivo", altri colori: verde abete `#14603e` che domina (con alberi, pacchi, palline e bastoncini nel motivo), pannelli bianchi e grigio ghiaccio `#e9f3f5`, giallo per l'azione principale, rosso `#d02f39` per quella dell'host, inchiostro invariato. Neve e cappellini sono disegni con lo stesso contorno spesso degli avatar. Mentre si gioca la neve resta dietro alle schede.

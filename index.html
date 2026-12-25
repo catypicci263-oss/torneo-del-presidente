@@ -630,6 +630,44 @@ button.opt:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 va
 }
 @media (max-width:360px){h1{font-size:44px}.roomcode span{width:54px;height:64px;font-size:40px;line-height:58px}.bcard,.qcard .qtext{font-size:19px}.opt{font-size:15px;min-height:88px}.step .btn{min-width:34px}.step b{min-width:24px}.board .cell{font-size:19px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ============ Tema di Natale (classe xmas su <html>; si spegne dal fiocco nella home o nel menu della faccina) ============ */
+.xmas{--bg:#14603e;--bg-deep:#0d482d;--soft:#e9f3f5;--soft2:#d5e7eb;--mut:#4c5a73;--hat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 66 54'%3E%3Cg stroke='%231f1846' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M8 38C9 19 21 5 36 5c13 0 21 9 22 22-6-5-10-7-14-7 3 5 4 11 4 18z' fill='%23e0323c'/%3E%3Cpath d='M44 20c-4-1-8 0-11 2' fill='none'/%3E%3Ccircle cx='58' cy='30' r='6.2' fill='%23fff'/%3E%3Crect x='3' y='35' width='50' height='14' rx='7' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M36 14l11 15h-6l9 13H22l9-13h-6zM36 42v7'/%3E%3Cpath d='M118 30v-9a7 7 0 0 1 14 0v3M118 30v24M118 38l0 0'/%3E%3Ccircle cx='172' cy='92' r='12'/%3E%3Cpath d='M169 80v-5h6v5M161 89q11 7 22 0'/%3E%3Crect x='84' y='92' width='28' height='22' rx='3'/%3E%3Cpath d='M98 92v22M82 92h32M98 92c-10-2-11-11-4-10 4 0 4 6 4 10 0-4 0-10 4-10 7-1 6 8-4 10'/%3E%3Cpath d='M30 104v24M20 110l20 12M40 110l-20 12'/%3E%3Cpath d='M150 148l5 10 11 1-8 7 2 11-10-5-10 5 2-11-8-7 11-1z'/%3E%3Cpath d='M70 160v20M61 165l18 10M79 165l-18 10'/%3E%3Ccircle cx='186' cy='22' r='3'/%3E%3Ccircle cx='70' cy='64' r='3'/%3E%3Ccircle cx='112' cy='150' r='3'/%3E%3C/svg%3E")}
+.xmas body{isolation:isolate;background-size:200px 200px}
+.xmas .btn.alt{background:#d02f39}
+.xmas .btn:disabled,.xmas .btn.ok:disabled,.xmas .btn.alt:disabled,.xmas .btn.danger:disabled,.xmas .btn.pink:disabled{background:#dfe8ec;color:#5d6b80;border-color:#8396a6;box-shadow:0 5px 0 #8396a6}
+.xmas input::placeholder{color:#66758b}
+.xmas .fcell{background:#0d482d}.xmas .fcell.hid{background:#1c7a50}.xmas .fcell.late{background:#e1ebee}
+.xmas .modal{background:rgba(9,32,22,.66)}
+.xmas .pairov{background-size:200px 200px}
+.xmas #app .card{position:relative;padding-top:24px}
+.xmas #app .card::before,.xmas #app .card::after{content:"";position:absolute;top:-15px;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%}
+.xmas #app .card::before{left:-7px;width:138px;height:33px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='36' viewBox='0 0 150 36'%3E%3Cpath d='M5 24C0 14 9 7 20 9 28 1 47 1 55 8c11-5 25-2 32 4 13-4 24-2 30 3 11-2 20-1 29 2-7 2-15 2-22 3-3 6-12 6-15 0h-10c-3 8-15 8-18 1-2-2-5-2-7 0-3 8-16 8-18 0-2-2-5-2-7 0-4 6-14 5-16 0-3-2-6-1-8 1-5 4-14 5-20 2z' fill='%23fff' stroke='%231f1846' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M22 15c6-4 14-5 20-3M92 18c4-1 9-1 13 0' stroke='%23cfe6ee' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")}
+.xmas #app .card::after{right:-7px;width:88px;height:31px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='34' viewBox='0 0 96 34'%3E%3Cpath d='M91 23c4-9-5-15-15-13C67 3 51 4 44 11c-11-3-19 0-24 4-6 0-12 0-17 2 6 2 11 2 16 2 3 6 11 6 14 0h7c3 7 13 7 15 1 2-2 5-2 7 0 3 6 13 5 15 0 5 4 10 5 14 3z' fill='%23fff' stroke='%231f1846' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M58 12c5-3 11-3 15-1' stroke='%23cfe6ee' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")}
+.xmas #app .card .card::before,.xmas #app .card .card::after{display:none}
+/* cappellini: sull'ultima E del titolo e sugli avatar (non nella scelta del personaggio né nei bollini piccoli) */
+.hatE{position:relative}.hatE svg{display:none}
+.xmas .hatE svg{display:block;position:absolute;left:-.07em;top:-.36em;width:.76em;height:auto;transform:rotate(9deg);transform-origin:40% 90%;filter:drop-shadow(0 2px 0 #1f1846)}
+.xmas #app .av.ch:not(.sm){overflow:visible}.xmas #app .av.ch:not(.sm) svg{border-radius:50%;overflow:hidden}
+.xmas #app .av.ch:not(.sm)::after{content:"";position:absolute;right:-24%;top:-40%;width:82%;aspect-ratio:66/54;background:var(--hat) center/contain no-repeat;transform:rotate(20deg)}
+/* neve: pochi fiocchi mossi solo con transform (li anima la scheda grafica, non la pagina) */
+.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+.snow.back{z-index:-1}.snow.front{z-index:29}
+.playing .snow.front,body:has(.svslot) .snow,body:has(.pairov) .snow{display:none}
+.snow i{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);opacity:var(--o);animation:snowfall var(--t) linear var(--d) infinite}
+.snow b{display:block;width:100%;height:100%;border-radius:50%;background:#fff;animation:snowsway var(--w) ease-in-out var(--d) infinite alternate}
+.snow .fl b{background:none;border-radius:0}.snow svg{display:block;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+.snow.front b{background:#c3e2ec}.snow.front .fl b{background:none}.snow.front svg{stroke:#9fcfde}
+@keyframes snowfall{from{transform:translate3d(0,-40px,0)}to{transform:translate3d(var(--dx),calc(100vh + 40px),0)}}
+@keyframes snowsway{from{transform:translate3d(-9px,0,0) rotate(-40deg)}to{transform:translate3d(9px,0,0) rotate(60deg)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
+/* interruttore nella home */
+.xmasbtn{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:#fff;color:#1b7fa0;box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.xmasbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.xmasbtn .ico{width:26px;height:26px}.xmasbtn[aria-pressed=false]{background:var(--soft);color:var(--mut)}
+@media (min-width:720px){.home>.sa{position:relative}.xmasbtn{right:8px;top:0}}
+#fab .tray{flex-wrap:wrap;justify-content:flex-end;width:266px}#fab .tray .sep{width:100%;height:2px;margin:2px 4px}
+#fab .tray [data-act=xmas]{background:#fff;color:#1b7fa0}#fab .tray [data-act=xmas][aria-pressed=false]{background:var(--soft);color:var(--mut)}
 </style>
 </head>
 <body>
@@ -679,6 +717,7 @@ const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-mot
 
 /* ============ Icone (SVG, tratto 2.5, griglia 24) ============ */
 const ICONS = {
+  snow: '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.5 4 12 6.4 14.5 4M9.5 20l2.5-2.4L14.5 20M3.6 10.8l3.3-.9-.9-3.3M20.4 13.2l-3.300.9.9 3.3M20.4 10.8l-3.3-.9.9-3.3M3.6 13.2l3.300.9-.9 3.300"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   pencil: '<path d="M4 20l4-1L19 8l-3-3L5 16l-1 4ZM14 7l3 3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -1004,7 +1043,7 @@ function confetti() {
   const cv = document.createElement('canvas'); cv.className = 'confetti'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, Hh = innerHeight; cv.width = W * dpr; cv.height = Hh * dpr;
   const x = cv.getContext('2d'); if (!x) { cv.remove(); return; } x.scale(dpr, dpr);
-  const cols = ['#ffc83a', '#ff5d8f', '#6fe0a4', '#5aa9ff', '#b9a3ff', '#ff8a5c', '#ffffff'];
+  const cols = XMAS ? ['#ffc83a', '#e0323c', '#2dcb7a', '#ffffff', '#ffe08a', '#c3e2ec'] : ['#ffc83a', '#ff5d8f', '#6fe0a4', '#5aa9ff', '#b9a3ff', '#ff8a5c', '#ffffff'];
   const ps = Array.from({ length: 150 }, () => ({ x: W * (0.05 + Math.random() * 0.9), y: Hh + 10 + Math.random() * 40, vx: (Math.random() - 0.5) * 8, vy: -Math.sqrt(2 * 0.35 * Hh) * (0.75 + Math.random() * 0.4), r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, w: 7 + Math.random() * 6, h: 4 + Math.random() * 6, c: cols[Math.random() * cols.length | 0] }));
   const t0 = performance.now();
   const step = now => {
@@ -1041,7 +1080,7 @@ function hostReact(pid, k) {
 }
 /* bottone in basso a destra: reazioni + suoni e vibrazioni on/off */
 function fabHTML() {
-  return `<div class="tray" role="group" aria-label="Reazioni">${Object.entries(REACTS).map(([k, r]) => `<button type="button" data-act="react" data-k="${k}" style="--c:${r[2]}" aria-label="${r[0]}">${I(r[1])}</button>`).join('')}<span class="sep"></span><button type="button" data-act="sndtoggle" aria-label="${FX.on ? 'Spegni suoni e vibrazioni' : 'Accendi suoni e vibrazioni'}">${I(FX.on ? 'vol' : 'mute')}</button></div>
+  return `<div class="tray" role="group" aria-label="Reazioni">${Object.entries(REACTS).map(([k, r]) => `<button type="button" data-act="react" data-k="${k}" style="--c:${r[2]}" aria-label="${r[0]}">${I(r[1])}</button>`).join('')}<span class="sep"></span><button type="button" data-act="sndtoggle" aria-label="${FX.on ? 'Spegni suoni e vibrazioni' : 'Accendi suoni e vibrazioni'}">${I(FX.on ? 'vol' : 'mute')}</button>${xmasBtnHTML('')}</div>
     <button type="button" class="fabbtn" data-act="fab" aria-label="Reazioni e audio">${I('smile')}</button>`;
 }
 function fabSync() {
@@ -4403,9 +4442,38 @@ function wheelFocus(spin, wrapSel) {
   return true;
 }
 
+/* ============ TEMA DI NATALE: acceso di base, ogni telefono lo spegne per sé ============ */
+let XMAS = sget('ph_xmas') !== '0';
+function xmasSnow() {
+  document.querySelectorAll('.snow').forEach(e => e.remove());
+  if (!XMAS || reduceMotion()) return;
+  const r = (a, b) => a + Math.random() * (b - a), big = innerWidth > 760 ? 2 : 1;
+  const layer = (cls, n, s0, s1, o0, o1) => {
+    const d = document.createElement('div'); d.className = 'snow ' + cls; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = Array.from({ length: n * big }, (_, i) => {
+      const fl = i % 3 === 0, s = r(s0, s1) * (fl ? 2.1 : 1), t = r(9, 17) * (cls === 'front' ? .8 : 1);
+      return `<i class="${fl ? 'fl' : ''}" style="--x:${((i + Math.random()) / (n * big) * 100).toFixed(1)}%;--s:${s.toFixed(1)}px;--o:${r(o0, o1).toFixed(2)};--t:${t.toFixed(1)}s;--d:-${r(0, 17).toFixed(1)}s;--w:${r(1.8, 3.6).toFixed(1)}s;--dx:${r(-40, 40).toFixed(0)}px"><b>${fl ? '<svg viewBox="0 0 24 24">' + ICONS.snow + '</svg>' : ''}</b></i>`;
+    }).join('');
+    document.body.appendChild(d);
+  };
+  layer('back', 22, 5, 10, .55, .95); layer('front', 7, 5, 8, .8, 1);
+}
+function xmasApply() {
+  document.documentElement.classList.toggle('xmas', XMAS);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = XMAS ? '#14603e' : '#5b3fe4';
+  xmasSnow();
+}
+/* fiocchi davanti alle schede solo fuori dalle partite: mentre si gioca la neve resta dietro */
+function xmasSync() {
+  const on = !!((P && P.view && P.view.screen !== 'lobby' && P.view.phase !== 'over') || (H && H.S.game && H.S.game.phase !== 'over'));
+  if (document.body.classList.contains('playing') !== on) document.body.classList.toggle('playing', on);
+}
+const HAT = `<svg viewBox='0 0 66 54' aria-hidden='true'><g stroke='#1f1846' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round'><path d='M8 38C9 19 21 5 36 5c13 0 21 9 22 22-6-5-10-7-14-7 3 5 4 11 4 18z' fill='#e0323c'/><path d='M44 20c-4-1-8 0-11 2' fill='none'/><circle cx='58' cy='30' r='6.2' fill='#fff'/><rect x='3' y='35' width='50' height='14' rx='7' fill='#fff'/></g></svg>`;
+function xmasBtnHTML(cls) { return `<button type="button" class="${cls}" data-act="xmas" aria-pressed="${XMAS}" aria-label="Tema di Natale">${I('snow')}</button>`; }
+
 /* ============ GIOCATORE ============ */
 /* versione della pagina: l'host la manda a tutti; chi ne ha una diversa (pagina vecchia rimasta salvata) vede un avviso */
-const VERSION = '2026-12-25.4';
+const VERSION = '2026-12-26.1';
 async function reloadFresh() {
   /* senza internet la copia salvata non va cancellata: resterebbe una pagina vuota */
   try { const r = await fetch(location.pathname + '?v=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); if (!r.ok) throw 0; } catch (e) { return toast('Per aggiornare serve internet: intanto si può giocare così'); }
@@ -4678,7 +4746,7 @@ function renderHome() {
   const r = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   const saved = loadHost();
   document.body.classList.remove('has-sticky');
-  $app.innerHTML = `<div class="split home"><div class="sa"><h1 class="brand">Il Torneo<br>del Presidente</h1><p class="lede">Giochi di gruppo, ognuno dal suo telefono.</p>
+  $app.innerHTML = `<div class="split home"><div class="sa">${xmasBtnHTML('xmasbtn')}<h1 class="brand">Il Torneo<br>del President<span class="hatE">e${HAT}</span></h1><p class="lede">Giochi di gruppo, ognuno dal suo telefono.</p>
   <div class="row wrap" aria-hidden="true" style="gap:8px;margin:0 0 6px">${Object.values(GAMES).map(g => `<span class="gi" style="display:grid;place-items:center;width:42px;height:42px;border-radius:13px;border:2.5px solid var(--ink);background:${g.color};box-shadow:0 3px 0 var(--ink)">${I(g.icon)}</span>`).join('')}</div></div><div class="sb">
   <div class="card"><h2>Entra in partita</h2>
     <input id="iname" maxlength="16" placeholder="Il tuo nome" aria-label="Il tuo nome" autocomplete="nickname" enterkeyhint="next" value="${esc(sget('ph_name') || '')}">
@@ -4751,6 +4819,7 @@ const ACT = {
   fchoose: d => sendAct({ type: 'choose', play: d.p === '1' }),
   fab: () => { const f = document.getElementById('fab'); f.classList.toggle('open'); fxAudio(); },
   react: d => { sendReact(d.k); document.getElementById('fab').classList.remove('open'); },
+  xmas: (d, b) => { XMAS = !XMAS; sset('ph_xmas', XMAS ? '1' : '0'); xmasApply(); document.querySelectorAll('[data-act=xmas]').forEach(x => x.setAttribute('aria-pressed', XMAS)); toast(XMAS ? 'Tema di Natale acceso' : 'Tema di Natale spento'); },
   sndtoggle: () => { FX.on = !FX.on; sset('ph_snd', FX.on ? '1' : '0'); const f = document.getElementById('fab'); f.innerHTML = fabHTML(); f.classList.add('open'); if (FX.on) { fxAudio(); buzz([40]); } toast(FX.on ? 'Suoni e vibrazioni accesi' : 'Suoni e vibrazioni spenti'); },
   hwatch: d => { H.watch = H.watch === d.pid ? null : d.pid; renderHost(); if (H.watch) { const w = document.querySelector('.watch'); if (w) w.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
   kick: d => kick(d.id),
@@ -4800,7 +4869,7 @@ setInterval(() => {
     if (v && v.screen === 'coco' && v.phase === 'play' && !v.done && P.autoSent !== 'coco' + v.round && P.deadline - Date.now() < 900 && (P.picks || []).length === v.need) { P.autoSent = 'coco' + v.round; ACT.psubmit(); }
   }
   if (TEST && H) botTick();
-  fxTimer(); fabSync();
+  fxTimer(); fabSync(); xmasSync();
 }, 300);
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
@@ -4815,6 +4884,7 @@ document.addEventListener('visibilitychange', () => {
   if (P && !P.connected && !P.kicked) retryLater();
   if (H && H.peer && H.peer.disconnected && !H.peer.destroyed) try { H.peer.reconnect(); } catch (e) {}
 });
+xmasApply();
 registerSW();
 if (new URLSearchParams(location.search).has('prova')) startTest((sget('ph_name') || '').slice(0, 16) || 'Tu'); else renderHome();
 </script>
