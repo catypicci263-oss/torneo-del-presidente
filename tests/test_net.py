@@ -75,7 +75,7 @@ async def main():
         ok(await pg.evaluate("!!navigator.webdriver"), '(nei test il service worker non parte da solo: lo registro a mano)')
         await pg.evaluate("navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)")
         await pg.wait_for_timeout(800)
-        cached = await pg.evaluate("caches.open('torneo-v1').then(c => c.keys()).then(k => k.map(r => new URL(r.url).pathname))")
+        cached = await pg.evaluate("caches.open('torneo-v2').then(c => c.keys()).then(k => k.map(r => new URL(r.url).pathname))")
         ok('/' in cached and '/vendor/peerjs.min.js' in cached and '/vendor/qrcode.js' in cached, 'pagina e librerie salvate: ' + ', '.join(cached))
         await pg.reload(); await pg.wait_for_timeout(300)
         ok(await pg.evaluate("!!navigator.serviceWorker.controller"), 'la pagina passa dal service worker')

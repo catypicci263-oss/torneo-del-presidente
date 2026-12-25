@@ -25,7 +25,7 @@ async def main():
     await host.wait_for_timeout(500)
     print(await host.inner_text('details'))
     await host.screenshot(path='host_lobby.png',full_page=True)
-    await host.evaluate("H.sel='coco'; commit()")
+    await host.evaluate("H.S.settings.cocoTarget=10; H.sel='coco'; commit()")
     await host.click('[data-act=start]'); await host.wait_for_timeout(400)
     for pg in pls: print("---",(await pg.inner_text("#app"))[:300])
     print("HOST",(await host.inner_text("#app"))[:300])

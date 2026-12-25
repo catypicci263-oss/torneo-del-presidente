@@ -178,6 +178,19 @@ input:focus-visible,select:focus-visible{outline:none}
 .avpick .av{width:48px;height:48px}
 .avpick>span:nth-child(2){flex:1;min-width:0}.avpick b{display:block;font:900 16px/1.2 var(--font)}.avpick small{display:block;color:var(--mut);font-weight:800;font-size:13px}
 .avpick>svg{width:20px;height:20px;flex:none}
+/* senza internet: collegamento col QR */
+.pairov{position:fixed;inset:0;z-index:70;overflow:auto;background:var(--bg) var(--pattern) 0 0/180px 180px;padding:max(14px,env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
+.pairov .card{max-width:440px;margin:0 auto}
+.pairov h2{margin:0 0 4px}.pairov .step2{display:flex;gap:10px;align-items:center;font-weight:800;line-height:1.3;margin:10px 0 8px}
+.pairov .step2 .num{flex:none}
+.pqr{display:grid;place-items:center}.pqr svg{display:block;background:#fff;border:3px solid var(--ink);border-radius:16px;width:min(76vw,40vh,320px);height:auto;aspect-ratio:1}
+.pairov.pl .pqr svg{width:min(80vw,54vh,360px)}
+.pcam{position:relative;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--ink);height:clamp(130px,24vh,240px)}
+.pairov.pl .pcam{height:auto;aspect-ratio:1;max-height:56vh;width:100%}
+.pcam video{display:block;width:100%;height:100%;object-fit:cover}
+.pmsg{min-height:26px;margin:10px 0 0;font-weight:800;line-height:1.35;color:var(--ink)}
+.pmsg.bad{color:#c22f27}.pmsg.good{color:#0f7a48}
+.offok{margin:10px 0 0;color:var(--mut);font-weight:700;font-size:16px;line-height:1.35}.offok:empty{display:none}
 .avmodal .mbox{max-width:420px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto}
 .avmodal h2{margin:0 0 10px}.avmodal h3{font:400 18px/1.2 var(--display);margin:14px 0 8px}
 .avgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -2430,7 +2443,8 @@ const Auction = roundGame({
   roundsKey: 'auctionRounds', timerKey: 'auctionTimer', loadingText: 'Preparo la sala d\'aste…',
   luckRule: 'Entro il 25% del prezzo: punti ×2. Altrimenti −2',
   pool: () => ARTS,
-  prepare: (pool, n) => pool.slice(0, n).map(a => ({ t: a.t, a: a.a, y: a.y, p: a.p, s: a.s, w: a.w, q: a.q, ek: embKey(ARTS, 'a', a), img: IMGCACHE[a.t] || null })),
+  /* senza internet solo le opere con l'immagine già nel file */
+  prepare: (pool, n) => (H.local ? pool.filter(a => embKey(ARTS, 'a', a)) : pool).slice(0, n).map(a => ({ t: a.t, a: a.a, y: a.y, p: a.p, s: a.s, w: a.w, q: a.q, ek: embKey(ARTS, 'a', a), img: IMGCACHE[a.t] || null })),
   after: g => resolveImages(g.items.filter(a => !a.ek)).then(() => { if (H && H.S.game === g) commit(); }),
   itemView: a => ({ t: a.t, a: a.a, y: a.y, s: a.s, img: a.ek ? null : a.img, ek: a.ek }),
   answerView: a => ({ price: a.p }),
@@ -2854,9 +2868,9 @@ const Geo = roundGame({
   pool: () => PLACES,
   async prepare(pool, n, S) {
     const zone = geoZone(S);
-    if (S.settings.geoMode !== 'photo') { try { const it = await svPrepare(zone, n); if (it.length) return it; } catch (e) { /* niente chiave o Google non risponde: foto */ } }
+    if (S.settings.geoMode !== 'photo' && !H.local) { try { const it = await svPrepare(zone, n); if (it.length) return it; } catch (e) { /* niente chiave o Google non risponde: foto */ } }
     const ph = await withPhotos(pool, n, PLACES, 'g');
-    return ph.map(p => Object.assign(p, { zone: 'world', fb: S.settings.geoMode === 'photo' ? 0 : 1, ph: 1 }));
+    return ph.map(p => Object.assign(p, { zone: 'world', fb: S.settings.geoMode === 'photo' || H.local ? 0 : 1, ph: 1 }));
   },
   itemView: a => a.sv ? { sv: 1, pano: a.pano, heading: a.heading, zone: a.zone } : { img: a.img, ek: a.ek, fb: a.fb ? 1 : 0, zone: 'world' },
   answerView: a => ({ t: a.sv ? svPlace(a) : a.t, lat: a.lat, lng: a.lng, wt: a.wt, pano: a.pano || null }),
@@ -3740,7 +3754,7 @@ const DEFAULT_SETTINGS = { cocoTarget: 3, handSize: 7, auctionRounds: 5, auction
 const freshState = () => ({ players: {}, order: [], kicked: [], game: null, mode: 'ffa', nTeams: 2, teams: [], draw: null, drawn: false, colorN: 0, tour: freshTour(), settings: Object.assign({}, DEFAULT_SETTINGS) });
 const activeIds = S => S.order.filter(id => S.players[id] && S.players[id].connected);
 
-function saveHost() { if (TEST) return; try { sset('ph_host', JSON.stringify({ code: H.code, S: H.S, sel: H.sel, t: Date.now() })); } catch (e) {} }
+function saveHost() { if (TEST) return; try { sset('ph_host', JSON.stringify({ code: H.code, S: H.S, sel: H.sel, local: H.local, t: Date.now() })); } catch (e) {} }
 function loadHost() { try { const x = JSON.parse(sget('ph_host')); if (x && Date.now() - x.t < 12 * 3600e3) return x; } catch (e) {} return null; }
 
 /* librerie di rete caricate solo quando servono (la home e la modalità prova non le usano) */
@@ -3763,10 +3777,11 @@ async function needNet2() {
   if (typeof Peer === 'undefined') { toast('Non riesco a caricare la parte di rete: controlla la connessione'); return false; }
   return true;
 }
-async function startHost(resume) {
-  if (H || !await needNet()) return;
+async function startHost(resume, local) {
+  local = !!(local || (resume && resume.local));
+  if (H || (!local && !await needNet())) return;
   loadLib(LIB_QR).then(() => { if (H && !TEST && !H.S.game) renderHost(); }, () => {});
-  H = { conns: new Map(), S: resume ? Object.assign(freshState(), resume.S) : freshState(), code: resume ? resume.code : newCode(), sel: (resume && resume.sel) || null, tries: 0, status: 'Creo la stanza…' };
+  H = { conns: new Map(), S: resume ? Object.assign(freshState(), resume.S) : freshState(), code: resume ? resume.code : newCode(), sel: (resume && resume.sel) || null, tries: 0, local, status: local ? '' : 'Creo la stanza…' };
   const S = H.S;
   if (resume) {
     S.order.forEach(id => S.players[id].connected = false);
@@ -3779,8 +3794,8 @@ async function startHost(resume) {
     if (H.sel && !GAMES[H.sel]) H.sel = null;
     if (!S.tour) S.tour = freshTour();
   }
-  createHostPeer();
-  renderHost(); keepAwake();
+  if (local) { S.settings.geoMode = 'photo'; saveHost(); } else createHostPeer();
+  renderHost(); window.scrollTo(0, 0); keepAwake();
 }
 /* server di appoggio (TURN) in più, per i telefoni che con i dati mobili non riescono a collegarsi direttamente.
    PeerJS ne ha già due suoi, pubblici e gratuiti; qui si aggiungono quelli di un account proprio:
@@ -3788,6 +3803,204 @@ async function startHost(resume) {
 const EXTRA_ICE = [];
 const PEER_ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }];
 const peerOpts = () => EXTRA_ICE.length ? { debug: 0, config: { iceServers: PEER_ICE.concat(EXTRA_ICE), sdpSemantics: 'unified-plan' } } : { debug: 0 };
+/* ============ SENZA INTERNET: i telefoni sullo stesso Wi-Fi si collegano coi QR ============
+   Niente server: l'host mostra un QR con la sua "offerta" WebRTC, il giocatore lo inquadra e mostra il suo QR di risposta,
+   l'host lo inquadra. Funziona anche se il Wi-Fi (o l'hotspot) non ha internet. La fotocamera va accesa PRIMA di preparare
+   il codice: solo così il browser dà l'indirizzo vero del telefono sulla rete e non un nome da cercare. */
+const LIB_SCAN = ['vendor/jsqr.js', 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'];
+const QR_TAG = 'TDP1', QR_WAIT = 15000;
+const b64pack = hex => btoa(String.fromCharCode(...hex.split(':').map(h => parseInt(h, 16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64hex = s => [...atob(s.replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()).join(':');
+/* prima gli indirizzi delle reti di casa e degli hotspot */
+const ipRank = ip => /^(192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(ip) ? 0 : /^10\./.test(ip) ? 1 : /\.local$/i.test(ip) ? 2 : /^\d+\./.test(ip) ? 3 : 4;
+function sdpPack(kind, token, code, sdp) {
+  const g = re => (sdp.match(re) || [])[1] || '';
+  const c = [...sdp.matchAll(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/gim)].map(m => [m[1], m[2]])
+    .filter(([ip]) => !/^(127\.|169\.254\.|::1$|fe80:)/i.test(ip)).sort((a, b) => ipRank(a[0]) - ipRank(b[0])).slice(0, 6);
+  if (!c.length) return null;
+  return [QR_TAG, kind, token, code, g(/^a=ice-ufrag:(\S+)/m), g(/^a=ice-pwd:(\S+)/m), b64pack(g(/^a=fingerprint:sha-256 (\S+)/im)), c.map(x => x.join('_')).join(',')].join('|');
+}
+function sdpUnpack(txt) {
+  const [tag, kind, token, code, uf, pw, fp, cs] = String(txt).split('|');
+  if (tag !== QR_TAG || !/^[oa]$/.test(kind) || !/^\w{2,12}$/.test(token) || !/^[A-Z]{4}$/.test(code) || !/^[\w+/-]{4,64}$/.test(uf) || !/^[\w+/-]{22,64}$/.test(pw) || !/^[\w-]{43}$/.test(fp) || !cs) return null;
+  const c = cs.split(',').slice(0, 6).map(x => x.split('_')).filter(([ip, po]) => /^[\w.:-]{3,64}$/.test(ip) && /^\d{1,5}$/.test(po || ''));
+  if (!c.length) return null;
+  const sdp = ['v=0', 'o=- 1 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0', 'a=msid-semantic: WMS', 'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0']
+    .concat(c.map(([ip, po], i) => `a=candidate:${i + 1} 1 udp ${2122260223 - i * 256} ${ip} ${po} typ host`),
+      ['a=ice-ufrag:' + uf, 'a=ice-pwd:' + pw, 'a=fingerprint:sha-256 ' + b64hex(fp), 'a=setup:' + (kind === 'o' ? 'actpass' : 'active'), 'a=mid:0', 'a=sctp-port:5000', 'a=max-message-size:262144', '']).join('\r\n');
+  return { kind, token, code, sdp };
+}
+/* collegamento diretto con la stessa forma di quelli di PeerJS (on, send, close, open).
+   Se la rete salta per poco e il browser si riprende da solo, torna 'open' senza rifare i QR */
+class QrConn {
+  constructor() {
+    this.h = {}; this.open = false; this.pid = null; this.dead = false;
+    const pc = this.pc = new RTCPeerConnection({ iceServers: [] }), dc = this.dc = pc.createDataChannel('t', { negotiated: true, id: 0 });
+    dc.onopen = () => this.set(true);
+    dc.onclose = () => this.close();
+    dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } this.emit('data', m); };
+    pc.onconnectionstatechange = () => { const s = pc.connectionState; if (s === 'connected' && dc.readyState === 'open') this.set(true); else if (s === 'failed') this.set(false); };
+  }
+  on(e, f) { (this.h[e] = this.h[e] || []).push(f); }
+  emit(e, ...a) { (this.h[e] || []).forEach(f => f(...a)); }
+  set(v) { if (this.dead || this.open === v) return; this.open = v; this.emit(v ? 'open' : 'close'); }
+  send(d) { if (this.dc.readyState === 'open') this.dc.send(JSON.stringify(d)); }
+  close() { if (this.dead) return; this.set(false); this.dead = true; try { this.pc.close(); } catch (e) {} }
+  /* prepara il testo del QR: aspetta gli indirizzi del telefono (al massimo 2 s) */
+  async local(desc, kind, token, code) {
+    const pc = this.pc;
+    await pc.setLocalDescription(desc);
+    if (pc.iceGatheringState !== 'complete') await new Promise(ok => { const t = setTimeout(ok, 2000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); });
+    return sdpPack(kind, token, code, pc.localDescription.sdp);
+  }
+}
+let PAIR = null; // schermata di collegamento aperta: {el, host, stream, on, conn, token, busy, t, last}
+const qrBig = txt => { const q = qrcode(0, 'L'); q.addData(txt); q.make(); return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); };
+function pairMsg(t, cls) { const m = PAIR && PAIR.el.querySelector('.pmsg'); if (m) { m.className = 'pmsg ' + (cls || ''); m.textContent = t; } }
+function pairClose() {
+  const p = PAIR; if (!p) return; PAIR = null;
+  clearTimeout(p.t); p.on = false; p.el.remove();
+  if (p.stream) p.stream.getTracks().forEach(t => t.stop());
+  if (p.conn && !p.busy && !p.conn.open) p.conn.close();
+}
+const pairErr = (title, text) => `<div class="card"><h2>${title}</h2><p>${text}</p><button class="btn big" data-pair="retry">Riprova</button><div class="btns"><button class="btn ghost" data-pair="close">Chiudi</button></div></div>`;
+/* apre la schermata, carica le librerie e accende la fotocamera; false se manca qualcosa */
+async function pairOpen(host) {
+  pairClose();
+  const p = PAIR = { host, on: true, busy: false, last: '', el: document.createElement('div') };
+  p.el.className = 'pairov ' + (host ? 'ho' : 'pl'); p.el.setAttribute('role', 'dialog'); p.el.setAttribute('aria-modal', 'true'); p.el.setAttribute('aria-label', 'Collegamento senza internet');
+  p.el.innerHTML = `<div class="card"><h2>Accendo la fotocamera…</h2><p>Se il telefono chiede il permesso, tocca Consenti: serve per inquadrare il codice.</p><div class="btns"><button class="btn ghost" data-pair="close">Annulla</button></div></div>`;
+  p.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-pair]'); if (!b) return;
+    if (b.dataset.pair === 'close') pairClose(); else if (host) pairHost(); else pairPlayer();
+  });
+  document.body.appendChild(p.el);
+  try { await Promise.all([loadLib(LIB_QR), loadLib(LIB_SCAN)]); }
+  catch (e) { if (PAIR === p) p.el.innerHTML = pairErr('Manca un pezzo del gioco', 'Questo telefono non ha ancora salvato tutto il gioco. Apri il sito una volta con internet, poi riprova.'); return false; }
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } });
+    if (PAIR !== p) { st.getTracks().forEach(t => t.stop()); return false; }
+    p.stream = st;
+  } catch (e) {
+    if (PAIR === p) p.el.innerHTML = pairErr('Serve la fotocamera', 'Senza internet i telefoni si trovano inquadrando un codice. Apri il sito in Safari o in Chrome e, quando chiede la fotocamera, tocca Consenti. Se avevi toccato Non consentire, ricarica la pagina.');
+    return false;
+  }
+  return PAIR === p;
+}
+/* legge i QR dalla fotocamera finché la schermata è aperta */
+function pairScan(onText) {
+  const p = PAIR, v = p.el.querySelector('video'), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), read = window.jsQR && (jsQR.default || jsQR);
+  v.srcObject = p.stream; v.play().catch(() => {});
+  const run = p.run = {};
+  const step = () => {
+    if (PAIR !== p || p.run !== run) return;
+    if (v.readyState >= 2 && v.videoWidth) {
+      const w = v.videoWidth, h = v.videoHeight, s = Math.min(w, h), k = Math.min(1, 640 / s);
+      c.width = c.height = Math.round(s * k);
+      x.drawImage(v, (w - s) / 2, (h - s) / 2, s, s, 0, 0, c.width, c.height);
+      let r = null; try { r = read(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' }); } catch (e) {}
+      if (r && r.data) onText(r.data);
+    }
+    setTimeout(step, 100);
+  };
+  step();
+}
+const pairCam = () => `<div class="pcam"><video playsinline muted autoplay></video></div>`;
+const NOWIFI = ['Nessun Wi-Fi', 'Questo telefono non è collegato a nessun Wi-Fi. Collegalo allo stesso Wi-Fi degli altri, o all\'hotspot di uno di voi: va bene anche senza internet.'];
+/* --- host: un telefono dopo l'altro, senza toccare niente --- */
+async function pairHost() {
+  if (!H || TEST || !await pairOpen(true)) return;
+  const p = PAIR;
+  p.el.innerHTML = `<div class="card"><h2>Collega un telefono</h2>
+    <div class="step2"><span class="num">1</span><span>Sull'altro telefono: «Entra senza internet», poi inquadra questo.</span></div><div class="pqr"></div>
+    <div class="step2"><span class="num">2</span><span>Poi inquadra tu il codice che compare lì.</span></div>${pairCam()}
+    <p class="pmsg" aria-live="polite"></p><button class="btn big" data-pair="close">Ho finito</button></div>`;
+  await pairOffer(); if (PAIR !== p || !p.token || !p.el.querySelector('video')) return;
+  pairScan(txt => {
+    if (p.busy) return;
+    const m = sdpUnpack(txt); if (!m || m.kind !== 'a') return;
+    if (m.token !== p.token) { if (m.token !== p.last) pairMsg('Codice vecchio: sull\'altro telefono tocca Ricomincia e inquadra di nuovo quello qui sopra.', 'bad'); return; }
+    p.busy = true; pairMsg('Letto! Collego…');
+    const c = p.conn; p.last = m.token;
+    const no = () => { if (PAIR !== p || p.conn !== c || c.open) return; c.close(); pairMsg('Non si è collegato. Siete sullo stesso Wi-Fi? Sull\'altro telefono tocca Ricomincia e riprovate.', 'bad'); pairOffer(true); };
+    p.t = setTimeout(no, QR_WAIT);
+    c.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }).catch(no);
+  });
+}
+async function pairOffer(keep) {
+  const p = PAIR, c = p.conn = new QrConn(); clearTimeout(p.t);
+  p.token = rid().slice(0, 4);
+  hostWire(c);
+  const txt = await c.local(await c.pc.createOffer(), 'o', p.token, H.code);
+  if (PAIR !== p || p.conn !== c) return c.close();
+  if (!txt) { c.close(); p.run = null; p.el.innerHTML = pairErr(...NOWIFI); return; }
+  p.el.querySelector('.pqr').innerHTML = qrBig(txt); p.busy = false;
+  if (!keep) { const n = H.S.order.filter(id => H.S.players[id] && H.S.players[id].connected).map(id => H.S.players[id].name); pairMsg(n.length ? 'Dentro: ' + n.join(', ') + '. Avanti il prossimo!' : '', 'good'); }
+}
+function hostWire(c) {
+  c.on('data', m => {
+    if (!H) return;
+    if (m && m.t === 'join') for (const o of H.qr || []) if (o !== c && o.pid && o.pid === m.pid) { o.pid = null; o.close(); }
+    hostOnMsg(c, m);
+    if (m && m.t === 'join') { (H.qr = H.qr || new Set()).add(c); if (PAIR && PAIR.host && PAIR.conn === c) { buzz([40]); pairOffer(); } }
+  });
+  c.on('close', () => { if (H) hostOnClose(c); });
+  /* tornato da solo dopo un buco di rete: rientra senza QR */
+  c.on('open', () => { const p = H && c.pid && H.S.players[c.pid]; if (p && !H.conns.get(c.pid)) hostOnMsg(c, { t: 'join', pid: c.pid, name: p.name }); });
+}
+/* --- giocatore: inquadra l'host, poi mostra il suo codice --- */
+async function pairPlayer() {
+  const name = P ? P.name : (document.getElementById('iname')?.value || sget('ph_name') || '').trim().slice(0, 16);
+  if (!name) return toast('Scrivi il tuo nome');
+  sset('ph_name', name);
+  if (!await pairOpen(false)) return;
+  const p = PAIR;
+  p.el.innerHTML = `<div class="card"><h2>Inquadra l'host</h2><p>Punta la fotocamera sul codice nel telefono dell'host. Dovete essere sullo stesso Wi-Fi: internet non serve.</p>${pairCam()}
+    <p class="pmsg" aria-live="polite"></p><div class="btns"><button class="btn ghost" data-pair="close">Annulla</button></div></div>`;
+  pairScan(async txt => {
+    if (p.busy) return;
+    const m = sdpUnpack(txt); if (!m) return pairMsg('Questo non è il codice giusto: serve quello di «Collega un telefono».', 'bad');
+    if (m.kind !== 'o') return;
+    p.busy = true; pairMsg('Letto! Preparo la risposta…');
+    const c = p.conn = new QrConn(); let out = null;
+    playerWire(c, m.code, name);
+    try { await c.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); out = await c.local(await c.pc.createAnswer(), 'a', m.token, m.code); } catch (e) {}
+    p.busy = false;
+    if (PAIR !== p) return c.close();
+    p.run = null; /* basta leggere: ora tocca all'host */
+    if (!out) { c.close(); p.el.innerHTML = pairErr(...NOWIFI); return; }
+    p.el.innerHTML = `<div class="card"><h2>Ora fallo inquadrare all'host</h2><div class="pqr" style="margin-top:12px">${qrBig(out)}</div>
+      <p class="pmsg">Tienilo davanti al suo telefono: entri da solo appena lo legge.</p>
+      <button class="btn big ghost" data-pair="retry">${I('back')}Ricomincia</button><div class="btns"><button class="btn ghost" data-pair="close">Annulla</button></div></div>`;
+  });
+}
+function playerWire(c, code, name) {
+  c.on('open', () => {
+    if (PAIR && !PAIR.host && PAIR.conn === c) pairClose();
+    if (P && P.conn !== c) { const old = P.conn, peer = P.peer; P.conn = c; P.peer = null; clearTimeout(P.rt); try { old && old.close(); } catch (e) {} try { peer && peer.destroy(); } catch (e) {} P.code = code; }
+    if (!P) P = newP(code, name);
+    P.conn = c; P.local = true; P.connected = true; P.status = '';
+    c.send(Object.assign({ t: 'join', pid: P.pid, name: P.name }, myAv()));
+    renderPlayer(); keepAwake();
+  });
+  c.on('data', m => { if (P && P.conn === c) playerOnMsg(m); });
+  c.on('close', () => { if (!P || P.conn !== c || P.kicked) return; P.connected = false; P.status = "Collegamento con l'host perso. Se non torna da solo, inquadra di nuovo il suo codice."; renderPlayer(); });
+}
+/* il gioco è salvato su questo telefono? (per aprirlo dove non c'è internet) */
+async function offlineReady() {
+  try {
+    const r = await navigator.serviceWorker.getRegistration(); if (!r || !r.active) return false;
+    for (const f of ['./', 'vendor/jsqr.js', 'vendor/qrcode.js']) if (!await caches.match(f)) return false;
+    return true;
+  } catch (e) { return false; }
+}
+async function offlineNote(n = 0) {
+  const el = document.getElementById('offok'); if (!el || !/^https?:$/.test(location.protocol)) return;
+  if (await offlineReady()) { el.textContent = 'Gioco salvato su questo telefono: si apre anche senza internet.'; return; }
+  if (navigator.webdriver) return;
+  el.textContent = n < 8 ? 'Salvo il gioco sul telefono…' : 'Gioco non salvato: apri il link in Safari o in Chrome, non dentro un\'altra app né in navigazione privata.';
+  setTimeout(() => offlineNote(n + 1), n < 8 ? 1500 : 6000);
+}
 function createHostPeer() {
   const peer = new Peer(PREFIX + H.code, peerOpts());
   H.peer = peer;
@@ -4005,7 +4218,7 @@ function playersPanel(S, inGame) {
   };
   return `<details class="card" ${inGame ? '' : 'open'}><summary>${I('users')}Giocatori <span class="cnt">${act}/${S.order.length}</span>${I('chev', 'chev')}</summary>` +
     (inGame && S.mode === 'teams' && S.teams.length ? `<div class="row wrap" style="margin-top:10px">${S.teams.map(t => `<span class="tbadge" style="--c:${t.color}">${esc(t.name)} ${teamScore(S, t)}</span>`).join('')}</div>` : '') +
-    `<ul class="plist">` + (S.order.length ? S.order.map(row).join('') : `<li class="empty">Nessuno ancora. Fate inquadrare il QR o condividete il codice.</li>`) + `</ul>` + (TEST && inGame ? botButtons() : '') + `</details>`;
+    `<ul class="plist">` + (S.order.length ? S.order.map(row).join('') : `<li class="empty">${H.local ? 'Nessuno ancora. Tocca «Collega un telefono».' : 'Nessuno ancora. Fate inquadrare il QR o condividete il codice.'}</li>`) + `</ul>` + (TEST && inGame ? botButtons() : inGame ? `<div class="btns"><button class="btn ghost" data-act="pair">${I('signal')}Collega un telefono col QR</button></div>` : '') + `</details>`;
 }
 function selectHTML(key, label, opts, cur) {
   return `<label class="fl" for="s-${key}">${label}</label><select id="s-${key}" data-chg="${key}">${opts.map(([v, l]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
@@ -4022,7 +4235,7 @@ function quizCatsHTML(S) {
     `<div class="hint">Si gioca a turni: chi ha il turno sceglie una casella e risponde a voce, l'host giudica.</div>`;
 }
 function gameSettings(S) {
-  const s = S.settings;
+  const s = S.settings, sv = GMAPS_KEY && !H.local;
   switch (H.sel) {
     case 'bomb': return selectHTML('bombLives', 'Vite per ' + (S.mode === 'teams' ? 'squadra' : 'giocatore'), [[1, '1 vita'], [2, '2 vite'], [3, '3 vite']], s.bombLives)
       + `<div class="hint">In un torneo vero si gioca solo come spareggio tra i primi a pari punti; qui giocano tutti.</div>`;
@@ -4033,11 +4246,11 @@ function gameSettings(S) {
     case 'auction': return selectHTML('auctionRounds', 'Numero di opere (round)', ROUND_OPTS(ARTS.length, [5, 8, 10, 15, 20]).map(n => [n, n === ARTS.length ? n + ' (tutte)' : n]), s.auctionRounds)
       + selectHTML('auctionTimer', "Tempo per fare l'offerta", TIMER_OPTS, s.auctionTimer)
       + `<div class="hint">Più ci si avvicina al prezzo, più punti: 3 al primo, 2 al secondo, 1 al terzo, +2 se si sbaglia di meno del 10%.</div>`;
-    case 'geo': return (GMAPS_KEY ? selectHTML('geoMode', 'Come si gioca', [['sv', 'Street View: si cammina per le strade'], ['photo', 'Foto dei luoghi: per la rete lenta']], s.geoMode === 'photo' ? 'photo' : 'sv') : '')
-      + (GMAPS_KEY && s.geoMode !== 'photo' ? selectHTML('geoZone', 'Dove si gioca', Object.entries(GEO_ZONES).map(([k, z]) => [k, z.name]), GEO_ZONES[s.geoZone] ? s.geoZone : 'world') : '')
+    case 'geo': return (sv ? selectHTML('geoMode', 'Come si gioca', [['sv', 'Street View: si cammina per le strade'], ['photo', 'Foto dei luoghi: per la rete lenta']], s.geoMode === 'photo' ? 'photo' : 'sv') : '')
+      + (sv && s.geoMode !== 'photo' ? selectHTML('geoZone', 'Dove si gioca', Object.entries(GEO_ZONES).map(([k, z]) => [k, z.name]), GEO_ZONES[s.geoZone] ? s.geoZone : 'world') : '')
       + selectHTML('geoRounds', 'Numero di round', [3, 5, 6, 8, 10].map(n => [n, n]), s.geoRounds)
       + selectHTML('geoTimer', 'Tempo per rispondere', GEO_TIMER_OPTS, s.geoTimer)
-      + (GMAPS_KEY ? '' : `<div class="hint">Manca la chiave Google: per ora si gioca con le foto dei luoghi famosi, in tutto il mondo.</div>`)
+      + (H.local ? `<div class="hint">Senza internet si gioca con le foto dei luoghi famosi, in tutto il mondo.</div>` : GMAPS_KEY ? '' : `<div class="hint">Manca la chiave Google: per ora si gioca con le foto dei luoghi famosi, in tutto il mondo.</div>`)
       + `<div class="hint">Punti per distanza: 5 entro 50 km, poi 4, 3, 2, 1 fino a 3.000 km.</div>`;
     case 'time': return selectHTML('timeTimer', 'Tempo per rispondere', TIMER_OPTS, s.timeTimer)
       + `<div class="hint">5 foto. Per ognuna si indovina l'anno e il luogo: fino a 5.000 punti per l'anno e 5.000 per il luogo. Tenta la fortuna qui non c'è.</div>`
@@ -4081,8 +4294,11 @@ function renderHost() {
     try { if (typeof qrcode !== 'undefined') { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } } catch (e) {}
     h += `<div class="split lobby"><div class="sa">`;
     if (TEST) h += testCard();
+    else if (H.local) h += `<div class="card"><div class="ch"><span class="num">1</span><h2>Collega i telefoni</h2></div>
+      <p class="muted">Tutti sullo stesso Wi-Fi o sull'hotspot di uno di voi: internet non serve. Gli altri aprono il gioco e toccano «Entra senza internet».</p>
+      <button class="btn big alt" data-act="pair">${I('signal')}Collega un telefono</button></div>`;
     else h += `<div class="card"><div class="ch"><span class="num">1</span><h2>Invita gli amici</h2></div><div class="roomcode code" aria-label="Codice stanza ${H.code}">${H.code.split('').map(c => `<span>${c}</span>`).join('')}</div>${qr ? `<div class="qr">${qr}</div>` : ''}<div class="link">${esc(url)}</div>
-      <div class="btns"><button class="btn ghost" data-act="share">${I('share')}Condividi il link</button></div></div>`;
+      <div class="btns"><button class="btn ghost" data-act="share">${I('share')}Condividi il link</button><button class="btn ghost" data-act="pair">${I('signal')}Collega senza internet</button></div></div>`;
     h += playersPanel(S, false) + `</div><div class="sb">`;
     /* modalità + ruota */
     const dv = drawView(S);
@@ -4132,6 +4348,8 @@ function renderHost() {
     h += `</div></div><div class="btns"><button class="btn ghost" data-act="closeroom" data-ask="${TEST ? 'Chiudere la prova?' : 'Chiudere la stanza? Tutti verranno disconnessi.'}">${I('door')}Chiudi la stanza</button></div>`;
   } else {
     h += `<div class="hostbar"><span class="tag">Stanza <b>${H.code}</b> · sei l'host</span><button class="btn sm ghost" data-act="tolobby" ${S.game.phase !== 'over' ? 'data-ask="Interrompere la partita e tornare alla lobby?"' : ''}>${I('back')}Lobby</button></div>`;
+    const gone = H.local ? S.order.filter(id => S.players[id] && !S.players[id].connected).map(id => S.players[id].name) : [];
+    if (gone.length) h += `<div class="notice warn">${I('alert')}<span>${gone.length > 1 ? 'Scollegati' : 'Scollegato il telefono di'} <b>${esc(gone.join(', '))}</b></span><button class="btn sm" data-act="pair">Ricollega</button></div>`;
     h += GAMES[S.game.type].hostHTML(S);
     if (S.game.phase === 'over' && !GAMES[S.game.type].tiebreak) h += tourAfterGameHTML(tourView(S, null));
     h += playersPanel(S, true);
@@ -4187,8 +4405,10 @@ function wheelFocus(spin, wrapSel) {
 
 /* ============ GIOCATORE ============ */
 /* versione della pagina: l'host la manda a tutti; chi ne ha una diversa (pagina vecchia rimasta salvata) vede un avviso */
-const VERSION = '2026-12-25.3';
+const VERSION = '2026-12-25.4';
 async function reloadFresh() {
+  /* senza internet la copia salvata non va cancellata: resterebbe una pagina vuota */
+  try { const r = await fetch(location.pathname + '?v=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); if (!r.ok) throw 0; } catch (e) { return toast('Per aggiornare serve internet: intanto si può giocare così'); }
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
   location.reload();
@@ -4198,20 +4418,24 @@ function registerSW() {
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !navigator.webdriver) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
 let P = null; // {peer, conn, code, pid, name, view, sel, selKey, connected}
+function newP(code, name) {
+  let pid = sget('ph_pid', true); if (!pid) { pid = rid(); sset('ph_pid', pid, true); }
+  return { code, name, pid, view: null, sel: null, selKey: '', connected: false, risk: false, pin: null, draft: '', spins: {}, status: '' };
+}
 async function startPlayer(code, name) {
   if (P || !await needNet()) return;
-  let pid = sget('ph_pid', true); if (!pid) { pid = rid(); sset('ph_pid', pid, true); }
   sset('ph_name', name);
   setUrl('?r=' + code);
-  P = { code, name, pid, view: null, sel: null, selKey: '', connected: false, risk: false, pin: null, draft: '', spins: {}, status: 'Mi collego alla stanza ' + code + '…' };
+  P = Object.assign(newP(code, name), { status: 'Mi collego alla stanza ' + code + '…' });
   createPlayerPeer(); renderPlayer(); keepAwake();
 }
 function createPlayerPeer() {
   const peer = new Peer(peerOpts());
   P.peer = peer;
-  peer.on('open', connectToHost);
+  peer.on('open', () => { if (P && P.peer === peer) connectToHost(); });
   peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
   peer.on('error', e => {
+    if (!P || P.peer !== peer) return;
     if (e.type === 'peer-unavailable') { P.status = 'Stanza ' + P.code + ' non trovata o host offline. Riprovo…'; renderPlayer(); }
     else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { P.status = 'Connessione persa, riprovo…'; renderPlayer(); }
     retryLater();
@@ -4221,10 +4445,10 @@ function connectToHost() {
   if (P.kicked) return;
   const conn = P.peer.connect(PREFIX + P.code, { reliable: true });
   P.conn = conn;
-  const to = setTimeout(() => { if (!conn.open && P.conn === conn) { try { conn.close(); } catch (e) {} retryLater(); } }, 20000);
+  const to = setTimeout(() => { if (!conn.open && P && P.conn === conn) { try { conn.close(); } catch (e) {} retryLater(); } }, 20000);
   conn.on('open', () => { clearTimeout(to); P.connected = true; P.status = ''; conn.send(Object.assign({ t: 'join', pid: P.pid, name: P.name }, myAv())); });
   conn.on('data', playerOnMsg);
-  conn.on('close', () => { clearTimeout(to); if (P.conn !== conn) return; P.connected = false; if (!P.kicked) { P.status = "Connessione con l'host persa, riprovo…"; renderPlayer(); retryLater(); } });
+  conn.on('close', () => { clearTimeout(to); if (!P || P.conn !== conn) return; P.connected = false; if (!P.kicked) { P.status = "Connessione con l'host persa, riprovo…"; renderPlayer(); retryLater(); } });
 }
 function playerOnMsg(m) {
     if (m.t === 'react') { showReact(m); return; }
@@ -4241,9 +4465,10 @@ function playerOnMsg(m) {
     } else if (m.t === 'kicked') { P.kicked = true; renderPlayer(); }
 }
 function retryLater() {
+  if (!P || P.local) return;
   clearTimeout(P.rt);
   P.rt = setTimeout(() => {
-    if (P.connected || P.kicked) return;
+    if (!P || P.local || P.connected || P.kicked) return;
     if (P.peer.destroyed) createPlayerPeer();
     else if (P.peer.disconnected) { try { P.peer.reconnect(); } catch (e) { createPlayerPeer(); } }
     else connectToHost();
@@ -4273,9 +4498,9 @@ function renderPlayer() {
   if (TEST && TEST.tab !== 'me') return;
   let h = '';
   if (P.kicked) { P.rkey = null; $app.innerHTML = `<div class="hero-ico">${I('door')}</div><div class="hero"><h2>L'host ti ha tolto dalla stanza</h2><p>Se è stato un errore, chiedigli di farti rientrare.</p></div><button class="btn big ghost" data-act="home">Torna all'inizio</button>`; return; }
-  if (P.status) h += `<div class="notice">${I('loader', 'spin')}<span>${esc(P.status)}</span></div>`;
+  if (P.status) h += `<div class="notice">${I('loader', 'spin')}<span>${esc(P.status)}</span>${P.view && !P.connected ? `<button class="btn sm" data-act="qrjoin">${I('signal')}QR</button>` : ''}</div>`;
   const v = P.view;
-  if (!v) { $app.innerHTML = h + `<div class="hero-ico wait">${I('signal')}</div><div class="hero"><p>Tieni aperta questa pagina: entri appena l'host risponde.</p></div><button class="btn big ghost" data-act="home">Annulla</button>`; return; }
+  if (!v) { $app.innerHTML = h + `<div class="hero-ico wait">${I('signal')}</div><div class="hero"><p>Tieni aperta questa pagina: entri appena l'host risponde.</p></div><button class="btn big alt" data-act="qrjoin">${I('signal')}Entra senza internet</button><button class="btn big ghost" data-act="home">Annulla</button>`; return; }
   if (v.ver && v.ver !== VERSION) h += `<div class="notice warn">${I('alert')}<span>Questa pagina non è la stessa versione di quella dell'host: aggiorna per evitare problemi.</span><button class="btn sm" data-act="reloadnew">Aggiorna</button></div>`;
   const sp = v.draw && v.draw.spin;
   const rkey = [v.screen, v.round || v.n || '', v.phase || '', v.done ? 1 : 0, P.status ? 1 : 0].join('|');
@@ -4459,14 +4684,17 @@ function renderHome() {
     <input id="iname" maxlength="16" placeholder="Il tuo nome" aria-label="Il tuo nome" autocomplete="nickname" enterkeyhint="next" value="${esc(sget('ph_name') || '')}">
     <button class="avpick" data-act="avopen"><span data-myav="">${avHTML(myAv().av, myAv().col)}</span><span><b>Il tuo personaggio</b><small>Tocca per sceglierlo</small></span>${I('next')}</button>
     <input id="icode" maxlength="4" placeholder="Codice stanza (4 lettere)" aria-label="Codice stanza" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="go" value="${esc(r)}">
-    <button class="btn big" data-act="join">Entra</button></div>
+    <button class="btn big" data-act="join">Entra</button>
+    <div class="btns"><button class="btn ghost" data-act="qrjoin">${I('signal')}Entra senza internet</button></div><p class="offok" id="offok"></p></div>
   ${r ? '' : `<div class="card"><h2>Sei l'host?</h2><p class="muted">Crea la stanza da questo telefono: gli altri entrano col codice o col QR, e tu gestisci i giochi.</p>
     <button class="btn big alt" data-act="host">Crea una stanza</button>
+    <div class="btns"><button class="btn ghost" data-act="hostlocal">${I('signal')}Crea senza internet</button></div>
     ${saved ? `<button class="btn big ghost" data-act="resume">Riprendi la stanza ${esc(saved.code)}</button>` : ''}</div>
   <div class="card"><h2>Prova da solo</h2><p class="muted">Un solo telefono: fai l'host e giochi anche tu, contro dei bot. Non serve la rete.</p>
     <button class="btn big ghost" data-act="prova">${I('bot')}Prova con i bot</button></div>
   <div class="btns devlink"><button class="btn sm ghost" data-act="devopen">${I('star')}Modalità sviluppatore</button></div>`}</div></div>`;
   if (r) setTimeout(() => document.getElementById('iname')?.focus(), 50);
+  offlineNote();
 }
 
 /* ============ Eventi ============ */
@@ -4479,6 +4707,9 @@ function riskButtons() {
 }
 const ACT = {
   host: () => startHost(null),
+  hostlocal: () => startHost(null, true),
+  pair: () => pairHost(),
+  qrjoin: () => pairPlayer(),
   devopen: () => { if (sget('ph_dev') === '1') startTest('Tu', true); else renderDevLogin(); },
   devlogin: () => { const v = document.getElementById('idev')?.value || ''; if (v === DEV_PASS) { sset('ph_dev', '1'); startTest('Tu', true); } else renderDevLogin(true); },
   qcat: d => {
@@ -4499,7 +4730,7 @@ const ACT = {
     if (!/^[A-Z]{4}$/.test(code)) return toast('Il codice è di 4 lettere');
     startPlayer(code, name);
   },
-  home: () => { if (TEST) return endTest(); try { P?.peer?.destroy(); } catch (e) {} P = null; setUrl(location.pathname); renderHome(); },
+  home: () => { if (TEST) return endTest(); const p0 = P; P = null; try { clearTimeout(p0?.rt); p0?.peer?.destroy(); if (p0?.local) p0.conn.close(); } catch (e) {} setUrl(location.pathname); renderHome(); },
   start: () => {
     const g = GAMES[H.sel], S = H.S; if (!g?.ready) return;
     if (S.mode === 'teams' && !S.drawn) return toast('Prima girate la ruota per fare le squadre');
@@ -4525,7 +4756,7 @@ const ACT = {
   kick: d => kick(d.id),
   score: d => { const p = H.S.players[d.id]; if (p) { p.score += (+d.d); commit(); } },
   share: async () => { const url = joinUrl(H.code); try { if (navigator.share) await navigator.share({ title: 'Il Torneo del Presidente', text: 'Entra nella stanza ' + H.code, url }); else { await navigator.clipboard.writeText(url); toast('Link copiato'); } } catch (e) {} },
-  closeroom: () => { if (TEST) return endTest(); clearTimeout(H.gT); clearTimeout(H.drawT); try { H.peer.destroy(); } catch (e) {} sdel('ph_host'); H = null; renderHome(); },
+  closeroom: () => { if (TEST) return endTest(); clearTimeout(H.gT); clearTimeout(H.drawT); try { H.peer?.destroy(); (H.qr || []).forEach(c => c.close()); } catch (e) {} sdel('ph_host'); H = null; renderHome(); },
   setmode: d => { const S = H.S; if (S.mode === d.m) return; if (S.draw && S.draw.active) return; S.mode = d.m; resetDraw(S); commit(); },
   setteams: d => { const S = H.S; if (S.nTeams === +d.n || (S.draw && S.draw.active)) return; S.nTeams = +d.n; resetDraw(S); commit(); },
   drawstart: () => drawStart(),

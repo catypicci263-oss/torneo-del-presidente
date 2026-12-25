@@ -1,12 +1,13 @@
 /* Il Torneo del Presidente: salva il sito sul telefono, così con la rete lenta si apre subito.
    - pagina: prima la rete (4 secondi al massimo), poi la copia salvata; ogni risposta buona aggiorna la copia
    - cartella vendor/ (librerie che non cambiano): prima la copia salvata
-   - tutto il resto (Google, collegamento tra telefoni, Wikipedia) passa senza toccarlo */
-const CACHE = 'torneo-v1';
+   - tutto il resto (Google, collegamento tra telefoni, Wikipedia) passa senza toccarlo
+   Con questi file salvati il gioco si apre anche senza internet (modalità col QR) */
+const CACHE = 'torneo-v2';
 const PAGE = './';
-const CORE = [PAGE, 'vendor/peerjs.min.js', 'vendor/qrcode.js'];
+const CORE = [PAGE, 'vendor/peerjs.min.js', 'vendor/qrcode.js', 'vendor/jsqr.js'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
