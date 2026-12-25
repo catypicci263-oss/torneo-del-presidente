@@ -376,6 +376,8 @@ button.fcell:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .rbub .ri{width:36px;height:36px;border-radius:50%;background:var(--c);border:2px solid var(--ink);display:grid;place-items:center;flex:none}.rbub .ri .ico{width:22px;height:22px}
 .rbub b{overflow:hidden;text-overflow:ellipsis}
 @keyframes rbub{0%{transform:translateY(30px) scale(.6);opacity:0}12%{transform:translateY(0) scale(1.08);opacity:1}20%{transform:translateY(-10px) scale(1)}80%{opacity:1}100%{transform:translateY(-46vh) scale(.95);opacity:0}}
+.flash{position:fixed;inset:0;z-index:118;pointer-events:none;box-shadow:inset 0 0 0 12px var(--c),inset 0 0 60px 10px var(--c);animation:flash .95s ease-out both}
+@keyframes flash{0%{opacity:0}12%{opacity:1}45%{opacity:.25}62%{opacity:1}100%{opacity:0}}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:120}
 .roast{position:fixed;inset:0;z-index:115;display:grid;place-items:center;padding:24px;background:rgba(31,24,70,.55);animation:fadein .2s ease-out}
 .roast .rcard{width:min(420px,100%);background:#fff;border:4px solid var(--ink);border-radius:var(--r-lg,24px);box-shadow:0 8px 0 var(--ink);padding:22px 20px 16px;text-align:center;animation:roastin .5s var(--ease) both}
@@ -872,7 +874,7 @@ function fxAudio() {
   if (!FX.on) return null;
   try {
     if (!FX.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; FX.ctx = new C(); }
-    if (FX.ctx.state === 'suspended') FX.ctx.resume();
+    if (FX.ctx.state !== 'running') FX.ctx.resume();
     return FX.ctx;
   } catch (e) { return null; }
 }
@@ -903,17 +905,37 @@ const SND = {
   click: () => fxTone(1900, 0.025, { type: 'triangle', vol: 0.18 }),
   stop: () => { fxTone(660, 0.14, { type: 'triangle', vol: 0.16 }); fxTone(880, 0.14, { type: 'triangle', vol: 0.16, at: 0.1 }); fxTone(1320, 0.3, { type: 'triangle', vol: 0.16, at: 0.2 }); },
   fuse: hot => fxTone(hot ? 1500 : 1150, 0.035, { type: 'square', vol: hot ? 0.09 : 0.06 }),
-  boom: () => { fxNoise(1.2, { freq: 650, vol: 0.95, decay: 2.6 }); fxTone(130, 0.7, { type: 'sine', to: 32, vol: 0.55 }); }
+  boom: () => { fxNoise(1.2, { freq: 650, vol: 0.95, decay: 2.6 }); fxTone(130, 0.7, { type: 'sine', to: 32, vol: 0.55 }); },
+  /* Family Gay: la X di un errore (cicalino basso e ruvido) */
+  strike: () => { fxTone(110, 0.75, { type: 'sawtooth', vol: 0.32 }); fxTone(117, 0.75, { type: 'square', vol: 0.16 }); }
 };
-/* vibrazione: Android con vibrate(); iPhone non ce l'ha, ma da iOS 18 un interruttore nativo dà un piccolo tocco */
-function buzz(p) {
-  if (!FX.on) return;
-  try { if (navigator.vibrate) { navigator.vibrate(p); return; } } catch (e) {}
-  const n = Array.isArray(p) ? Math.ceil(p.length / 2) : 1;
-  if (!FX.hl) { FX.hl = document.createElement('label'); FX.hl.className = 'hapt'; FX.hl.setAttribute('aria-hidden', 'true'); FX.hl.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(FX.hl); }
-  for (let i = 0; i < n; i++) setTimeout(() => { try { FX.hl.click(); } catch (e) {} }, i * 140);
-}
+/* avvisi: su Android il telefono vibra. Su iPhone Apple non lascia vibrare i siti (niente vibrate(), e il trucco
+   dell'interruttore vale solo dentro un tocco): lì l'avviso è un suono breve più il bordo dello schermo che lampeggia */
 const BUZZ = { turn: [70, 60, 70], hurry: [260], win: [40, 50, 40, 50, 140], lose: [550] };
+const CUE = {
+  turn: ['#ffc83a', () => { fxTone(784, 0.12, { type: 'triangle', vol: 0.3 }); fxTone(1175, 0.2, { type: 'triangle', vol: 0.3, at: 0.12 }); }],
+  hurry: ['#ff6b5c', () => { fxTone(880, 0.1, { type: 'square', vol: 0.14 }); fxTone(880, 0.1, { type: 'square', vol: 0.14, at: 0.18 }); }],
+  win: ['#4fd88f', () => [523, 659, 784, 1047].forEach((f, i) => fxTone(f, 0.16, { type: 'triangle', vol: 0.28, at: i * 0.09 }))],
+  lose: ['#e8402a', () => { fxTone(330, 0.2, { type: 'triangle', vol: 0.3 }); fxTone(208, 0.42, { type: 'triangle', vol: 0.3, at: 0.18 }); }]
+};
+function buzz(kind) {
+  if (!FX.on) return;
+  const p = BUZZ[kind] || kind;
+  try { if (navigator.vibrate) { navigator.vibrate(p); return; } } catch (e) {}
+  const c = CUE[kind], now = Date.now(); if (!c || (FX.cue === kind && now - (FX.cueAt || 0) < 900)) return;
+  FX.cue = kind; FX.cueAt = now; c[1]();
+  document.querySelector('.flash')?.remove();
+  const d = document.createElement('div'); d.className = 'flash'; d.style.setProperty('--c', c[0]); d.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+}
+/* iPhone: piccolo tic quando si tocca un bottone (interruttore nativo nascosto; dalle versioni più nuove di iOS può non sentirsi) */
+function tapTic() {
+  if (!FX.on || navigator.vibrate || !('switch' in HTMLInputElement.prototype)) return;
+  if (!FX.hl) { FX.hl = document.createElement('label'); FX.hl.className = 'hapt'; FX.hl.setAttribute('aria-hidden', 'true'); FX.hl.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(FX.hl); }
+  try { FX.hl.click(); } catch (e) {}
+}
+/* partita nuova: gli effetti "una volta sola" ripartono (altrimenti rigiocando lo stesso gioco resterebbero muti) */
+function fxFresh() { FX.keys = new Set([...FX.keys].filter(k => !/^(res\||fx|boom|bh)/.test(k))); }
 /* ruote: un clic ogni spicchio che passa, poi il suono di arrivo (stessa curva dell'animazione) */
 function cubicBez(x1, y1, x2, y2) {
   const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
@@ -945,7 +967,7 @@ function fxTimer() {
   if (c && c.bomb && !FX.bomb) fxBombLoop();
   if (!c || c.bomb) { FX.lastSec = null; return; }
   const sec = Math.ceil(c.left / 1000);
-  if (sec !== FX.lastSec && sec >= 1 && sec <= 10) { SND.tick(sec <= 3); if (sec === 10 && c.v && !c.v.done) buzz(BUZZ.hurry); }
+  if (sec !== FX.lastSec && sec >= 1 && sec <= 10) { SND.tick(sec <= 3); if (sec === 10 && c.v && !c.v.done) buzz('hurry'); }
   FX.lastSec = sec;
 }
 /* la miccia della bomba: più si avvicina lo scoppio, più veloce */
@@ -953,7 +975,7 @@ function fxBombLoop() {
   clearTimeout(FX.bomb); FX.bomb = 0;
   const c = fxClock(); if (!c || !c.bomb || c.left <= 0) return;
   SND.fuse(c.left < 3000);
-  if (c.v && c.v.isHolder && c.left < 3200 && fxOnce('bh' + c.dl)) buzz(BUZZ.hurry);
+  if (c.v && c.v.isHolder && c.left < 3200 && fxOnce('bh' + c.dl)) buzz('hurry');
   FX.bomb = setTimeout(fxBombLoop, Math.max(110, Math.min(700, c.left / 14)));
 }
 /* coriandoli su tutto lo schermo (fine gioco e campione del torneo) */
@@ -1018,7 +1040,7 @@ function fabSync() {
   const want = b < innerHeight ? (innerHeight - b + 10) + 'px' : '';
   if (f.style.bottom !== want) f.style.bottom = want;
 }
-document.addEventListener('click', e => { const f = document.getElementById('fab'); if (f && f.classList.contains('open') && !e.target.closest('#fab')) f.classList.remove('open'); });
+document.addEventListener('click', e => { const f = document.getElementById('fab'); if (f && f.classList.contains('open') && !e.target.closest('#fab, .hapt')) f.classList.remove('open'); });
 /* frasi per chi perde: solo sul telefono di chi perde il round (o è ultimo a fine gioco). Le prime tre sono dell'utente */
 const ROAST_ROUND = [
   '{n}, cambia gioco.', '{n}, sei una pippa.', '{n}, ma chi ti ha invitato a giocare?',
@@ -1066,22 +1088,25 @@ function showRoast(t) {
   d.innerHTML = `<div class="rcard"><div class="rico">${I('thumbdown')}</div><p>${esc(t)}</p><small>Tocca per chiudere</small></div>`;
   d.addEventListener('click', () => d.remove());
   document.body.appendChild(d); setTimeout(() => d.remove(), navigator.webdriver ? 1200 : 6500);   /* nei test automatici sparisce prima */
-  buzz(BUZZ.lose);
+  buzz('lose');
 }
 /* effetti su questo telefono quando arriva una vista nuova */
 function fxPlayer(v, prev) {
   if (!v || !v.screen) return;
+  if (!prev) FX.keys.clear();
+  else if (prev.screen !== v.screen || (prev.round || prev.n || 0) > (v.round || v.n || 0)) fxFresh();
   const k = [v.screen, v.round || v.n || v.qn || '', v.phase].join('|'), same = prev && prev.screen === v.screen && (prev.round || prev.n || '') === (v.round || v.n || '');
-  if (myTurn(v) && !(same && myTurn(prev))) buzz(BUZZ.turn);
+  if (myTurn(v) && !(same && myTurn(prev))) buzz('turn');
   if (fxOnce('res|' + k)) {
     let r = 0;
     if (v.phase === 'reveal' && v.results) { const mine = v.results.find(x => x.me), mx = Math.max(...v.results.map(x => x.pts)); if (mine) r = mine.pts < 0 ? -1 : mine.pts > 0 && mine.pts === mx ? 1 : 0; }
     else if (v.screen === 'coco' && (v.phase === 'result' || v.phase === 'over') && v.winnerName) r = v.iWon ? 1 : v.myPts < 0 ? -1 : 0;
     else if (v.screen === 'quiz' && v.phase === 'rev' && v.result && v.result.me) r = v.result.ok ? 1 : -1;
     else if (v.screen === 'feud' && v.phase === 'result' && v.myTeam != null) r = v.won === v.myTeam ? 1 : 0;
-    if (r) buzz(r > 0 ? BUZZ.win : BUZZ.lose);
+    if (r) buzz(r > 0 ? 'win' : 'lose');
   }
-  if (v.screen === 'bomb' && v.last && v.last.boom && fxOnce('boom' + v.round)) { SND.boom(); if (v.playing && v.last.name === v.me) buzz(BUZZ.lose); }
+  if (v.screen === 'feud' && v.strikes && fxOnce('fx' + v.round + '|' + v.strikes)) SND.strike();
+  if (v.screen === 'bomb' && v.last && v.last.boom && fxOnce('boom' + v.round)) { SND.boom(); if (v.playing && v.last.name === v.me) buzz('lose'); }
   if (v.phase === 'over' && prev && prev.phase !== 'over') confetti();
   if (v.tour && v.tour.champion && prev && !(prev.tour && prev.tour.champion)) confetti();
   if (v.roast && fxOnce('roast' + v.roast.k)) { if (TEST && TEST.tab !== 'me') P.roastLater = v.roast.t; else showRoast(v.roast.t); }   /* in prova: quando torni al tuo telefono */
@@ -1089,7 +1114,9 @@ function fxPlayer(v, prev) {
 /* effetti sul telefono dell'host (che guarda) */
 function fxHost(S) {
   const g = S.game, prev = H.fxPrev || {};
+  if (g && H.fxGame !== g) { H.fxGame = g; fxFresh(); }
   if (g && g.type === 'bomb' && g.last && g.last.boom && fxOnce('boom' + g.turn)) SND.boom();
+  if (g && g.type === 'feud' && g.strikes && fxOnce('fx' + g.round + '|' + g.strikes)) SND.strike();
   const ph = g ? g.type + '|' + g.phase : '', champ = !!S.tour.champion;
   if (g && g.phase === 'over' && prev.ph && prev.ph !== ph) confetti();
   if (champ && prev.champ === false) confetti();
@@ -4084,7 +4111,7 @@ function wheelFocus(spin, wrapSel) {
 
 /* ============ GIOCATORE ============ */
 /* versione della pagina: l'host la manda a tutti; chi ne ha una diversa (pagina vecchia rimasta salvata) vede un avviso */
-const VERSION = '2026-12-21.8';
+const VERSION = '2026-12-21.9';
 async function reloadFresh() {
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
@@ -4443,7 +4470,7 @@ const ACT = {
   aguess: () => ACT.rgsend(),
   tnudge: d => setYear(yearDraft() + (+d.d)),
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const f = ACT[b.dataset.act]; if (!f) return; if (b.dataset.ask) ask(b.dataset.ask, () => f(b.dataset, b)); else f(b.dataset, b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const f = ACT[b.dataset.act]; if (!f) return; if (e.isTrusted) tapTic(); if (b.dataset.ask) ask(b.dataset.ask, () => f(b.dataset, b)); else f(b.dataset, b); });
 document.addEventListener('change', e => {
   const k = e.target.dataset.chg; if (!k || !H) return;
   const val = e.target.value; H.S.settings[k === 'target' ? 'cocoTarget' : k] = /^-?\d+(\.\d+)?$/.test(val) ? +val : val; commit();

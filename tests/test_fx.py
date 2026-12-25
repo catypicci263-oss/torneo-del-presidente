@@ -152,6 +152,34 @@ async def main():
         ok(await snd('boom') == 1, 'bomba: suono dello scoppio, una volta')
         ok(await state("!!viewFor(P.pid).roast"), 'bomba: a chi è esplosa arriva la frase')
 
+        await pg.wait_for_timeout(1500)
+        await tab('host'); await tolobby()
+
+        # ---------- rigiocare lo stesso gioco senza ricaricare: gli effetti ripartono ----------
+        await pg.evaluate("H.sel='auction'; H.S.settings.auctionTimer = 0; commit()"); await pg.wait_for_timeout(100)
+        await pg.click('[data-act=start]'); await until("H.S.game && H.S.game.phase === 'guess'")
+        await pg.evaluate("__vib.length = 0")
+        price = await state("H.S.game.items[0].p")
+        await pg.evaluate(f"GAMES.auction.onAction(H.S, P.pid, {{type: 'guess', v: {price}}}); commit()")
+        for i, bid in enumerate(bots):
+            await pg.evaluate(f"GAMES.auction.onAction(H.S, '{bid}', {{type: 'guess', v: {int(price * (3 + i))}}}); commit()")
+        await pg.wait_for_timeout(400)
+        ok('[40,50,40,50,140]' in await vib(), 'seconda partita allo stesso gioco: la vibrazione della vittoria funziona ancora')
+
+        # ---------- iPhone: niente vibrate(), al suo posto suono e bordo che lampeggia ----------
+        await pg.evaluate("Object.defineProperty(navigator, 'vibrate', { value: undefined, configurable: true }); window.__tone = 0; const t0 = fxTone; window.fxTone = (...a) => { __tone++; return t0(...a); }; 0")
+        for k in ['turn', 'hurry', 'win', 'lose']:
+            await pg.evaluate(f"__tone = 0; buzz('{k}')")
+            ok(await pg.locator('.flash').count() == 1 and await state('__tone') >= 2, f'iPhone: avviso "{k}" con suono e lampo')
+            if k == 'win': await pg.wait_for_timeout(120); await shot('fx_flash.png')
+        await pg.wait_for_timeout(1200)
+        ok(await pg.locator('.flash').count() == 0, 'iPhone: il lampo sparisce da solo')
+        await pg.evaluate("FX.on = false; buzz('turn')")
+        ok(await pg.locator('.flash').count() == 0, 'iPhone: con audio spento niente avviso')
+        await pg.evaluate("FX.on = true")
+        await pg.click('#fab .fabbtn'); await pg.wait_for_timeout(100)
+        ok(await state("document.getElementById('fab').classList.contains('open')"), 'iPhone: il tic sui bottoni non chiude il vassoio')
+
         ok(not errs, 'nessun errore JS: ' + '; '.join(errs))
         print('FALLITI:', fails or 'nessuno')
         await b.close()
