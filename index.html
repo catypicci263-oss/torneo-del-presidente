@@ -1053,14 +1053,57 @@ const ROAST_ROUND = [
   '{n}, hai risposto con i piedi?', '{n}, anche un bot avrebbe fatto meglio.', '{n}, la prossima volta tira a caso: va meglio.',
   '{n}, stai giocando o stai solo respirando?', '{n}, peggio di così era difficile. Complimenti.', '{n}, hai il cervello in modalità aereo?',
   '{n}, vuoi che ti rispieghiamo le regole?', '{n}, questo round facciamo finta di non averlo visto.', '{n}, il telefono funziona. Sei tu che no.',
-  "{n}, pure tua nonna l'avrebbe indovinata.", '{n}, se volevi perdere, missione compiuta.', '{n}, ti abbiamo visto tutti. Tutti.', '{n}, respira. Poi però gioca.'
+  "{n}, pure tua nonna l'avrebbe indovinata.", '{n}, se volevi perdere, missione compiuta.', '{n}, ti abbiamo visto tutti. Tutti.', '{n}, respira. Poi però gioca.',
+  /* più cattive (chieste dall'utente il 25 dicembre) */
+  "{n}, fai cagare. Con affetto, ma fai cagare.",
+  "{n}, giochi come scopi: due minuti e male.",
+  "{n}, che cazzo di risposta era?",
+  "{n}, sei la prova che il preservativo a volte serve.",
+  "{n}, hai due neuroni e stanno litigando.",
+  "{n}, adesso si capisce perché non ti riscrive nessuno.",
+  "{n}, una testa di cazzo così concentrata non si vedeva da anni.",
+  "{n}, il tuo cervello è come il tuo conto in banca: vuoto.",
+  "{n}, che figura di merda. Davanti a tutti, poi.",
+  "{n}, se la stupidità facesse male staresti urlando.",
+  "{n}, ti si è spento il cervello o non è mai partito?",
+  "{n}, chi ti ha mollato ha fatto la scelta giusta.",
+  "{n}, fai più pena che ridere.",
+  "{n}, la prossima cazzata scrivila in privato.",
+  "{n}, prova a usare la testa. Quella sopra le spalle.",
+  "{n}, dai la colpa all'alcol, ti conviene.",
+  "{n}, pure l'intelligenza artificiale si è arresa con te.",
+  "{n}, sei un peso morto con il Wi-Fi.",
+  "{n}, nemmeno a letto hai mai deluso così in fretta.",
+  "{n}, hai abbassato il livello di tutta la stanza.",
+  "{n}, con te in squadra perderebbe pure chi bara."
 ];
 const ROAST_GAME = [
   '{n}, ultimo posto. Ma chi ti ha invitato a giocare?', '{n}, cambia gioco. Anzi, cambia hobby.', '{n}, sei una pippa. Ora è ufficiale.',
   '{n}, la classifica la tieni su tu, dal basso.', '{n}, stasera i piatti li lavi tu.', '{n}, hai perso con stile. No, senza stile.',
   '{n}, ti hanno battuto tutti, anche chi era distratto.', '{n}, primo posto... partendo dal fondo.', '{n}, il prossimo gioco guardalo da fuori.',
   '{n}, ritirati finché sei in tempo.', '{n}, la sconfitta ti dona.', '{n}, ultimo posto prenotato a tuo nome.',
-  '{n}, perfino il telefono si vergogna per te.', '{n}, quando vuoi puoi iniziare a giocare.'
+  '{n}, perfino il telefono si vergogna per te.', '{n}, quando vuoi puoi iniziare a giocare.',
+  /* più cattive (chieste dall'utente il 25 dicembre) */
+  "{n}, hai perso così male che ci vergogniamo noi.",
+  "{n}, l'ultimo posto è l'unica relazione stabile che hai.",
+  "{n}, il gruppo senza di te è già stato creato.",
+  "{n}, bevi. Non per penitenza: per dimenticare.",
+  "{n}, perdere così è un talento. L'unico che hai.",
+  "{n}, fai schifo pure a perdere.",
+  "{n}, hai toccato il fondo e poi hai iniziato a scavare.",
+  "{n}, abbiamo visto cadaveri più svegli di te.",
+  "{n}, una partita come la tua vita sessuale: triste, corta e senza applausi.",
+  "{n}, chi viene a letto con te stasera merita una medaglia.",
+  "{n}, vaffanculo tu e chi ti ha dato il telefono.",
+  "{n}, il tuo talento più grande è farci sentire dei geni.",
+  "{n}, servi a qualcosa? Chiediamo per il gruppo.",
+  "{n}, ti teniamo nel gruppo solo perché fai ridere. E nemmeno sempre.",
+  "{n}, da oggi sei ufficialmente l'esempio da non seguire.",
+  "{n}, non sei la pecora nera. Sei proprio la pecora.",
+  "{n}, torna a casa. A piedi. Al freddo.",
+  "{n}, hai perso tutto tranne il vizio di giocare.",
+  "{n}, che merda di partita. E l'abbiamo vista tutti.",
+  "{n}, i tuoi avversari ringraziano. Il tuo orgoglio un po' meno."
 ];
 const roastPhase = S => { const g = S.game; return g ? [g.type, g.idx, g.round, g.turn, g.qn, g.phase].join('|') : ''; };
 function roast(S, pids, game) {
@@ -4144,7 +4187,7 @@ function wheelFocus(spin, wrapSel) {
 
 /* ============ GIOCATORE ============ */
 /* versione della pagina: l'host la manda a tutti; chi ne ha una diversa (pagina vecchia rimasta salvata) vede un avviso */
-const VERSION = '2026-12-25.2';
+const VERSION = '2026-12-25.3';
 async function reloadFresh() {
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
