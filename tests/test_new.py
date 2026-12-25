@@ -75,7 +75,7 @@ async def main():
         ok('Quale gioco esce?' in await pls[0].inner_text('#app'), 'i giocatori vedono la ruota dei giochi')
         await host.wait_for_timeout(3200)
         sel = await host.evaluate('H.sel')
-        ok(sel in ['coco', 'quiz', 'auction', 'geo', 'time'] and 'Si gioca a' in await host.inner_text('#app'), 'la ruota sceglie il gioco: ' + str(sel))
+        ok(sel in ['coco', 'quiz', 'auction', 'geo', 'time', 'feud'] and 'Si gioca a' in await host.inner_text('#app'), 'la ruota sceglie il gioco: ' + str(sel))
         await shot(host, 'n_gwheel_host.png'); await shot(pls[0], 'n_gwheel_player.png', False)
         ok(await host.locator('[data-act=selgame]').count() == 0, "l'host non può scegliere il gioco a mano")
 

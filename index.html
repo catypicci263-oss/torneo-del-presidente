@@ -168,7 +168,7 @@ input:focus-visible,select:focus-visible{outline:none}
 .pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:5px 12px;font:900 14px/1.2 var(--font);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 var(--ink)}
 .pill .ico{width:16px;height:16px}
 .av{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2.5px solid var(--ink);background:var(--c,#ccc);color:var(--ink);font:400 17px/1 var(--display);text-transform:uppercase}
-.av.ch{position:relative;overflow:hidden;font-size:0;line-height:0}.av svg{width:100%;height:100%;display:block}.av.ch svg{position:absolute;inset:0}
+.av.ch{position:relative;margin:0;overflow:hidden;font-size:0;line-height:0}.av svg{width:100%;height:100%;display:block}.av.ch svg{position:absolute;inset:0}
 .avbtn{appearance:none;border:0;background:none;padding:0;margin:0 auto 14px;display:block;position:relative;cursor:pointer;font:inherit;color:inherit}
 .avbtn .av.lg{margin:0}
 .avchg{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 10px;font:900 12px/1.2 var(--font);box-shadow:0 2px 0 var(--ink);white-space:nowrap}
@@ -333,6 +333,12 @@ details > summary .cnt{font:900 15px var(--font);color:var(--mut)}
 /* ---- toast ---- */
 #toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-10px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;font-weight:800;opacity:0;transition:opacity .2s,transform .25s var(--ease);pointer-events:none;z-index:9999;max-width:calc(100% - 28px);box-shadow:0 5px 0 rgba(0,0,0,.25);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* ---- Tabellone: punteggi dell'host ---- */
+.qscores{margin-top:14px}.qsh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.qsh h2{margin:0}
+.qsteps{display:flex;gap:5px;flex:1 1 230px}.qsteps button{flex:1;min-width:0;min-height:44px;padding:0;border:2.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:400 16px/1 var(--display);cursor:pointer}
+.qsteps button.on{background:var(--yellow);box-shadow:0 3px 0 var(--ink)}
+.qstep{display:flex;align-items:center;gap:6px;flex:none}.qstep b{min-width:62px;text-align:center;font:400 21px/1 var(--display);font-variant-numeric:tabular-nums}.qstep b.neg{color:#d23b1e}
+.qstep .btn.icon{min-width:46px;min-height:46px}
 /* ---- Family Gay ---- */
 .fteams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:inset 0 -6px 0 var(--c);min-width:0}
@@ -1097,6 +1103,7 @@ function fxPlayer(v, prev) {
   else if (prev.screen !== v.screen || (prev.round || prev.n || 0) > (v.round || v.n || 0)) fxFresh();
   const k = [v.screen, v.round || v.n || v.qn || '', v.phase].join('|'), same = prev && prev.screen === v.screen && (prev.round || prev.n || '') === (v.round || v.n || '');
   if (myTurn(v) && !(same && myTurn(prev))) buzz('turn');
+  if (v.rush && myTurn(v) && !(same && prev.rush)) toast('Manchi solo tu: hai 10 secondi!');
   if (fxOnce('res|' + k)) {
     let r = 0;
     if (v.phase === 'reveal' && v.results) { const mine = v.results.find(x => x.me), mx = Math.max(...v.results.map(x => x.pts)); if (mine) r = mine.pts < 0 ? -1 : mine.pts > 0 && mine.pts === mx ? 1 : 0; }
@@ -1732,82 +1739,82 @@ async function resolveImages(items) {
    q[1] è la risposta giusta (la vede solo l'host). */
 const QUIZ = [
 { cat: "Geografia", g: "Cultura generale", c: '#7fb6ff', qs: [
+  ["In quale continente si trova l'Egitto?", "Africa"],
   ["Qual è il fiume più lungo d'Italia?", "Il Po"],
-  ["Qual è la capitale dell'Australia?", "Canberra"],
-  ["Qual è il lago più grande d'Africa?", "Il lago Vittoria"],
+  ["Qual è la montagna più alta d'Africa?", "Il Kilimangiaro"],
   ["In quale Paese si trova la città di Timbuctù?", "Mali"],
   ["Quale Paese ha più fusi orari al mondo, contando i territori d'oltremare?", "La Francia (12)"] ] },
 { cat: "Storia", g: "Cultura generale", c: '#ffb27a', qs: [
+  ["Quale nave 'inaffondabile' affondò nel 1912 dopo aver colpito un iceberg?", "Il Titanic"],
+  ["In che anno Cristoforo Colombo è arrivato in America?", "1492"],
   ["In che anno è caduto il Muro di Berlino?", "1989"],
-  ["In che anno è iniziata la Seconda guerra mondiale?", "1939"],
-  ["In che anno, con un referendum, l'Italia è diventata una repubblica?", "1946"],
-  ["Quale fu la prima capitale del Regno d'Italia?", "Torino"],
-  ["Come si chiamava l'ultimo imperatore romano d'Occidente?", "Romolo Augustolo"] ] },
+  ["Quale città diventò capitale d'Italia nel 1865, prima di Roma?", "Firenze"],
+  ["Quale pace mise fine alla Guerra dei trent'anni, nel 1648?", "La pace di Vestfalia"] ] },
 { cat: "Scienza", g: "Cultura generale", c: '#6fe0a4', qs: [
-  ["Qual è il pianeta più vicino al Sole?", "Mercurio"],
-  ["Qual è il simbolo chimico dell'oro?", "Au"],
+  ["Quanti sono i pianeti del Sistema solare?", "8"],
+  ["Qual è il pianeta più grande del Sistema solare?", "Giove"],
   ["Qual è il gas più abbondante nell'aria che respiriamo?", "L'azoto"],
-  ["Qual è l'unico metallo liquido a temperatura ambiente?", "Il mercurio"],
-  ["Quale scienziata ha vinto il Nobel in due scienze diverse, fisica e chimica?", "Marie Curie"] ] },
+  ["Quanto ci mette, più o meno, la luce del Sole ad arrivare sulla Terra?", "Circa 8 minuti"],
+  ["Di quale elemento chimico è 'W' il simbolo?", "Il tungsteno (wolframio)"] ] },
 { cat: "Cinema e TV", g: "Cinema", c: '#ff8fb1', qs: [
   ["Come si chiama il leoncino protagonista de 'Il re leone'?", "Simba"],
-  ["Chi ha diretto e interpretato 'La vita è bella'?", "Roberto Benigni"],
+  ["Quale attore interpreta Jack in 'Titanic'?", "Leonardo DiCaprio"],
   ["In 'Ritorno al futuro', quale auto viaggia nel tempo?", "La DeLorean"],
-  ["Chi ha composto la colonna sonora de 'Il buono, il brutto, il cattivo'?", "Ennio Morricone"],
+  ["In quale città del New Mexico è ambientata 'Breaking Bad'?", "Albuquerque"],
   ["Quale film ha vinto il primo Oscar come miglior film, nel 1929?", "Ali (Wings)"] ] },
 { cat: "Musica", g: "Pop e Italia", c: '#b9a3ff', qs: [
   ["Quale band ha cantato 'Bohemian Rhapsody'?", "I Queen"],
+  ["Di quale città inglese erano i Beatles?", "Liverpool"],
   ["Chi ha composto 'Le quattro stagioni'?", "Antonio Vivaldi"],
-  ["In quale opera di Verdi c'è il coro 'Va, pensiero'?", "Nabucco"],
-  ["Qual era il vero nome di Freddie Mercury?", "Farrokh Bulsara"],
-  ["Quanti tasti ha un pianoforte moderno standard?", "88"] ] },
+  ["Quanti tasti ha un pianoforte moderno standard?", "88"],
+  ["Quale canzone dei Buggles fu il primo video trasmesso da MTV, nel 1981?", "Video Killed the Radio Star"] ] },
 { cat: "Sport", g: "Pop e Italia", c: '#5fd8d0', qs: [
   ["Quanti giocatori per squadra ci sono in campo nel calcio?", "11"],
   ["Di che colore è la maglia del primo in classifica al Giro d'Italia?", "Rosa"],
-  ["Quanti Mondiali di calcio maschili ha vinto l'Italia?", "4"],
-  ["In quale città si sono svolte le Olimpiadi estive del 1960?", "Roma"],
-  ["Chi ha vinto l'ultimo Mondiale di Formula 1 con la Ferrari, nel 2007?", "Kimi Räikkönen"] ] },
+  ["Quanti chilometri è lunga una maratona?", "42 (42,195 per la precisione)"],
+  ["Quale città italiana ha ospitato le Olimpiadi estive, nel 1960?", "Roma"],
+  ["Quale atleta cambiò il salto in alto saltando di schiena, a Messico 1968?", "Dick Fosbury"] ] },
 { cat: "A tavola", g: "Pop e Italia", c: '#ffd98a', qs: [
   ["Come si chiama il dolce siciliano a tubo ripieno di ricotta?", "Il cannolo"],
   ["Qual è l'erba principale del pesto alla genovese?", "Il basilico"],
-  ["Quale salume si usa nella carbonara tradizionale?", "Il guanciale"],
+  ["Con quale formaggio si fa la vera cacio e pepe?", "Il pecorino romano"],
   ["Cos'è il lampredotto fiorentino?", "Uno degli stomaci del bovino (l'abomaso)"],
   ["Il Castelmagno è un formaggio di quale regione?", "Piemonte"] ] },
 { cat: "Animali", g: "Cultura generale", c: '#d6e86a', qs: [
-  ["Qual è il mammifero più grande del mondo?", "La balenottera azzurra"],
   ["Qual è l'animale terrestre più veloce?", "Il ghepardo"],
+  ["Qual è l'animale più grande del mondo?", "La balenottera azzurra"],
   ["Quante zampe ha un insetto?", "6"],
-  ["Quale mammifero terrestre ha la gravidanza più lunga, quasi due anni?", "L'elefante"],
-  ["Quale mammifero col becco da anatra depone le uova?", "L'ornitorinco"] ] },
+  ["Quale uccello sa volare anche all'indietro?", "Il colibrì"],
+  ["Di che colore è il sangue del polpo?", "Blu"] ] },
 { cat: "Arte", g: "Cultura generale", c: '#f3a6ff', qs: [
   ["Chi ha dipinto la Gioconda?", "Leonardo da Vinci"],
-  ["Chi ha dipinto 'Notte stellata'?", "Vincent van Gogh"],
-  ["In quale museo si trova 'La nascita di Venere' di Botticelli?", "Gli Uffizi, a Firenze"],
+  ["Chi ha dipinto la volta della Cappella Sistina?", "Michelangelo"],
   ["Chi ha dipinto 'L'urlo'?", "Edvard Munch"],
-  ["Chi ha scolpito 'Apollo e Dafne', alla Galleria Borghese?", "Gian Lorenzo Bernini"] ] },
+  ["In quale città si trova 'Guernica' di Picasso?", "Madrid (museo Reina Sofía)"],
+  ["Chi ha dipinto 'Il giardino delle delizie', pieno di creature assurde?", "Hieronymus Bosch"] ] },
 { cat: "Modi di dire", g: "Cultura generale", c: '#9ad0ff', qs: [
   ["Completa il proverbio: 'Chi dorme non piglia…'", "Pesci"],
   ["Cosa vuol dire 'essere al verde'?", "Non avere soldi"],
   ["Cosa vuol dire 'fare il portoghese'?", "Entrare senza pagare"],
-  ["Da quale dialetto viene la parola 'ciao'?", "Dal veneziano ('s-ciào', schiavo vostro)"],
-  ["Cosa vuol dire 'andare a Canossa'?", "Umiliarsi a chiedere perdono"] ] },
+  ["Cosa vuol dire 'menare il can per l'aia'?", "Tirarla per le lunghe senza arrivare al punto"],
+  ["Cosa vuol dire 'passare sotto le forche caudine'?", "Subire una grande umiliazione"] ] },
 { cat: "Rap: nomi veri", g: "Rap italiano", c: '#ff8a5c', qs: [
-  ["Qual è il vero nome di J-Ax?", "Alessandro Aleotti"],
-  ["Qual è il vero nome di Sfera Ebbasta?", "Gionata Boschetti"],
-  ["Qual è il vero nome di Fabri Fibra?", "Fabrizio Tarducci"],
-  ["Qual è il vero nome di Guè?", "Cosimo Fini"],
+  ["Qual è il vero nome di Fedez?", "Federico Lucia (basta Federico)"],
+  ["Qual è il nome di battesimo di Ghali?", "Proprio Ghali (Ghali Amdouni)"],
+  ["Qual è il vero nome di Sfera Ebbasta?", "Gionata Boschetti (basta Gionata)"],
+  ["Qual è il vero nome di Fabri Fibra, nome e cognome?", "Fabrizio Tarducci"],
   ["Qual è il vero nome di Tedua?", "Mario Molinari"] ] },
 { cat: "Rap: da dove vengono", g: "Rap italiano", c: '#ffb27a', qs: [
   ["Di quale città è Geolier?", "Napoli (Secondigliano)"],
-  ["Salmo viene da quale città sarda?", "Olbia"],
-  ["Caparezza è nato in quale città pugliese?", "Molfetta"],
+  ["Di quale regione è Salmo?", "Sardegna (è di Olbia)"],
+  ["Di quale regione è Caparezza?", "Puglia (è di Molfetta)"],
   ["Fabri Fibra viene da quale città delle Marche?", "Senigallia"],
   ["Kid Yugi viene da quale paese in provincia di Taranto?", "Massafra"] ] },
 { cat: "Rap: dischi e canzoni", g: "Rap italiano", c: '#ff8fb1', qs: [
+  ["Quale rapper napoletano è arrivato secondo a Sanremo 2024?", "Geolier"],
   ["Quale rapper ha cantato 'Cara Italia' (2018)?", "Ghali"],
   ["Con quale canzone Lazza è arrivato secondo a Sanremo 2023?", "Cenere"],
   ["Quale rapper ha pubblicato l'album 'Persona' nel 2019?", "Marracash"],
-  ["'Santeria' (2016) è l'album di Marracash insieme a quale rapper?", "Guè"],
   ["Chi ha scritto e cantato 'Quelli che benpensano' (1997)?", "Frankie hi-nrg mc"] ] },
 { cat: "Rap: crew e gruppi", g: "Rap italiano", c: '#f3a6ff', qs: [
   ["Con quale gruppo è diventato famoso J-Ax?", "Articolo 31"],
@@ -1817,9 +1824,9 @@ const QUIZ = [
   ["Prima di 'La mia signorina', Neffa rappava in quale gruppo bolognese?", "Sangue Misto"] ] },
 { cat: "YouTube: chi è?", g: "YouTube Italia", c: '#ff6b6b', qs: [
   ["Come si chiamano i due youtuber di 'Me contro Te'?", "Sofì e Luì"],
-  ["Quale youtuber, famoso per gli scherzi telefonici, è giudice di Italia's Got Talent?", "Frank Matano"],
-  ["Qual è il vero nome di Favij?", "Lorenzo Ostuni"],
+  ["Quale youtuber, famoso per gli scherzi telefonici, è diventato giudice di Italia's Got Talent?", "Frank Matano"],
   ["Chi disegna i fumetti di Scottecs?", "Sio (Simone Albrigi)"],
+  ["Qual è il vero nome di Favij?", "Lorenzo Ostuni"],
   ["Qual è il vero nome di Yotobi?", "Karim Musa"] ] },
 { cat: "YouTube: canali e gruppi", g: "YouTube Italia", c: '#ff9c8a', qs: [
   ["Quale gruppo comico napoletano ha fatto 'Gli effetti di Gomorra sulla gente'?", "The Jackal"],
@@ -1832,121 +1839,121 @@ const QUIZ = [
   ["In quale gioco si costruisce con i blocchi e si scappa dai Creeper?", "Minecraft"],
   ["In quale città immaginaria è ambientato GTA V?", "Los Santos"],
   ["Qual è il Pokémon numero 1 del Pokédex?", "Bulbasaur"],
-  ["In che anno sono usciti in Giappone i primi Pokémon (Rosso e Verde)?", "1996"] ] },
+  ["Come si chiama il creatore giapponese di Super Mario e Zelda?", "Shigeru Miyamoto"] ] },
 { cat: "Videogiochi: personaggi", g: "Videogiochi", c: '#5fd8d0', qs: [
   ["Come si chiama il fratello di Mario?", "Luigi"],
-  ["Quale porcospino blu è la mascotte di Sega?", "Sonic"],
   ["Come si chiama l'archeologa protagonista di Tomb Raider?", "Lara Croft"],
+  ["Come si chiama l'eroe che si guida nei giochi di Zelda?", "Link (Zelda è la principessa)"],
   ["Come si chiama lo strigo protagonista di The Witcher?", "Geralt di Rivia"],
-  ["Come si chiama il protagonista fiorentino di Assassin's Creed II?", "Ezio Auditore"] ] },
+  ["Come si chiama l'intelligenza artificiale cattiva di Portal?", "GLaDOS"] ] },
 { cat: "Videogiochi: storia e curiosità", g: "Videogiochi", c: '#d6e86a', qs: [
   ["Quale azienda produce la PlayStation?", "Sony"],
   ["In Fortnite, da cosa ci si lancia all'inizio della partita?", "Dal Bus della battaglia"],
   ["Come si chiama il gorilla del gioco arcade del 1981 in cui esordisce Mario?", "Donkey Kong"],
-  ["Come si chiama il soldato protagonista della saga di Halo?", "Master Chief"],
-  ["Quale gioco di Atari del 1972, una specie di ping pong, fu il primo grande successo?", "Pong"] ] },
+  ["Quale gioco di Atari del 1972, una specie di ping pong, fu il primo grande successo?", "Pong"],
+  ["In che anno è uscita la prima PlayStation in Giappone?", "1994"] ] },
 { cat: "Cinema: citazioni", g: "Cinema", c: '#ff8fb1', qs: [
   ["'Che la Forza sia con te' viene da quale saga?", "Star Wars"],
   ["'Hasta la vista, baby' è la frase di quale personaggio?", "Terminator"],
-  ["In quale film si dice che 'la vita è uguale a una scatola di cioccolatini'?", "Forrest Gump"],
   ["'Gli farò un'offerta che non potrà rifiutare' viene da quale film?", "Il Padrino"],
-  ["'Domani è un altro giorno' è l'ultima frase di quale film del 1939?", "Via col vento"] ] },
+  ["'Domani è un altro giorno' è l'ultima frase di quale film del 1939?", "Via col vento"],
+  ["'Rosabella' è la parola misteriosa di quale film del 1941?", "Quarto potere (Citizen Kane)"] ] },
 { cat: "Cinema: supereroi", g: "Cinema", c: '#7fb6ff', qs: [
+  ["Qual è il vero nome di Spider-Man?", "Peter Parker"],
   ["Qual è il vero nome di Iron Man?", "Tony Stark"],
   ["Da quale pianeta viene Superman?", "Krypton"],
-  ["Quante sono le Gemme dell'Infinito?", "Sei"],
   ["Come si chiama il martello di Thor?", "Mjolnir"],
-  ["In che anno è uscito il primo film 'Iron Man' della Marvel?", "2008"] ] },
+  ["In quale città immaginaria vive Flash?", "Central City"] ] },
 { cat: "Cinema italiano", g: "Cinema", c: '#ffd98a', qs: [
   ["Quale comico pugliese ha fatto 'Quo vado?' e 'Sole a catinelle'?", "Checco Zalone"],
   ["Quale trio comico ha fatto 'Tre uomini e una gamba'?", "Aldo, Giovanni e Giacomo"],
-  ["Chi ha diretto 'La dolce vita'?", "Federico Fellini"],
+  ["Quale film di Sorrentino ha vinto l'Oscar al miglior film straniero nel 2014?", "La grande bellezza"],
   ["Chi ha diretto 'Nuovo Cinema Paradiso'?", "Giuseppe Tornatore"],
-  ["Quale film di Sorrentino ha vinto l'Oscar al miglior film straniero nel 2014?", "La grande bellezza"] ] },
+  ["Chi ha diretto 'Roma città aperta' (1945)?", "Roberto Rossellini"] ] },
 { cat: "Cinema: registi", g: "Cinema", c: '#b9a3ff', qs: [
   ["Chi ha diretto 'E.T.' e 'Jurassic Park'?", "Steven Spielberg"],
-  ["Chi ha diretto 'Titanic' (1997)?", "James Cameron"],
   ["Chi ha diretto 'Pulp Fiction'?", "Quentin Tarantino"],
-  ["Chi ha diretto 'Il buono, il brutto, il cattivo'?", "Sergio Leone"],
-  ["Chi ha diretto '2001: Odissea nello spazio'?", "Stanley Kubrick"] ] },
+  ["Chi ha diretto 'Titanic' e 'Avatar'?", "James Cameron"],
+  ["Chi ha diretto '2001: Odissea nello spazio'?", "Stanley Kubrick"],
+  ["Chi ha diretto 'Parasite', Oscar al miglior film nel 2020?", "Bong Joon-ho"] ] },
 { cat: "Letteratura", g: "Cultura generale", c: '#ffb27a', qs: [
   ["Chi ha scritto la Divina Commedia?", "Dante Alighieri"],
   ["Chi ha scritto 'I promessi sposi'?", "Alessandro Manzoni"],
-  ["Chi ha scritto 'Il nome della rosa'?", "Umberto Eco"],
-  ["Quale scrittore russo ha scritto 'Delitto e castigo'?", "Fëdor Dostoevskij"],
-  ["Chi ha scritto 'Il Gattopardo'?", "Giuseppe Tomasi di Lampedusa"] ] },
+  ["Chi ha scritto '1984', il romanzo del Grande Fratello?", "George Orwell"],
+  ["Chi ha scritto 'Il Gattopardo'?", "Giuseppe Tomasi di Lampedusa"],
+  ["Chi ha scritto 'Il maestro e Margherita'?", "Michail Bulgakov"] ] },
 { cat: "Corpo umano", g: "Cultura generale", c: '#6fe0a4', qs: [
-  ["Qual è l'osso più lungo del corpo umano?", "Il femore"],
+  ["Quale organo pompa il sangue in tutto il corpo?", "Il cuore"],
   ["Quanti denti ha un adulto, compresi quelli del giudizio?", "32"],
   ["Qual è l'organo più grande del corpo umano?", "La pelle"],
   ["Quante ossa ha uno scheletro adulto?", "206"],
-  ["Qual è il muscolo più grande del corpo umano?", "Il grande gluteo"] ] },
+  ["Qual è l'osso più piccolo del corpo umano?", "La staffa, nell'orecchio"] ] },
 { cat: "Capitali del mondo", g: "Cultura generale", c: '#9ad0ff', qs: [
   ["Qual è la capitale della Spagna?", "Madrid"],
+  ["Qual è la capitale del Portogallo?", "Lisbona"],
   ["Qual è la capitale del Canada?", "Ottawa"],
-  ["Qual è la capitale del Brasile?", "Brasília"],
   ["Qual è la capitale della Nuova Zelanda?", "Wellington"],
-  ["Qual è la capitale del Myanmar (Birmania)?", "Naypyidaw"] ] },
+  ["Qual è la capitale della Mongolia?", "Ulan Bator"] ] },
 { cat: "Parole e latino", g: "Cultura generale", c: '#f3a6ff', qs: [
   ["Cosa significa 'carpe diem'?", "Cogli l'attimo"],
+  ["Cosa significa 'veni, vidi, vici'?", "Venni, vidi, vinsi"],
   ["Come si chiama una parola che si legge uguale anche al contrario, come 'radar'?", "Palindromo"],
-  ["Cosa significa 'alea iacta est'?", "Il dado è tratto"],
-  ["Cosa significa 'ipse dixit'?", "L'ha detto lui (quindi è vero)"],
-  ["Cosa significa la domanda latina 'cui prodest?'", "A chi giova?"] ] },
+  ["Cosa significa la domanda latina 'cui prodest?'", "A chi giova?"],
+  ["Cosa significa 'excusatio non petita, accusatio manifesta'?", "Chi si scusa senza che glielo chiedano si accusa da solo"] ] },
 { cat: "Sanremo", g: "Pop e Italia", c: '#ffd98a', qs: [
   ["Quale band ha vinto Sanremo 2021 e poi l'Eurovision con 'Zitti e buoni'?", "Måneskin"],
   ["Chi ha condotto Sanremo dal 2020 al 2024?", "Amadeus"],
   ["Con quale canzone Mahmood ha vinto Sanremo 2019?", "Soldi"],
-  ["Chi ha vinto il primo Festival di Sanremo, nel 1951?", "Nilla Pizzi"],
-  ["In che anno Domenico Modugno ha vinto Sanremo con 'Nel blu, dipinto di blu'?", "1958"] ] },
+  ["In che anno Domenico Modugno ha vinto Sanremo con 'Nel blu, dipinto di blu'?", "1958"],
+  ["Chi ha vinto il primo Festival di Sanremo, nel 1951?", "Nilla Pizzi"] ] },
 { cat: "Calcio", g: "Pop e Italia", c: '#5fd8d0', qs: [
   ["Quale squadra è chiamata 'la Vecchia Signora'?", "Juventus"],
   ["In che anno l'Italia ha vinto il suo ultimo Mondiale?", "2006"],
   ["Chi ha segnato il rigore decisivo nella finale del Mondiale 2006?", "Fabio Grosso"],
-  ["Quale squadra ha vinto la prima Coppa dei Campioni italiana, nel 1963?", "Milan"],
+  ["Quale squadra italiana ha vinto per prima la Coppa dei Campioni, nel 1963?", "Il Milan"],
   ["Chi è il miglior marcatore di sempre della Serie A?", "Silvio Piola"] ] },
 { cat: "TV e cartoni", g: "Pop e Italia", c: '#ff9c8a', qs: [
   ["Come si chiama il reality con i concorrenti chiusi in una casa piena di telecamere?", "Grande Fratello"],
   ["Quale programma di Maria De Filippi è una scuola per cantanti e ballerini?", "Amici"],
+  ["In 'Dragon Ball', come si chiama il figlio maggiore di Goku?", "Gohan"],
   ["Chi ha creato 'Striscia la notizia'?", "Antonio Ricci"],
-  ["In 'Holly e Benji', come si chiama Holly nella versione giapponese?", "Tsubasa Ōzora"],
   ["In che anno sono iniziate le trasmissioni regolari della televisione Rai?", "1954"] ] },
 { cat: "Social e internet", g: "Pop e Italia", c: '#7fb6ff', qs: [
-  ["Quale social dei video brevi verticali è nato in Cina?", "TikTok"],
-  ["Chi ha fondato Facebook?", "Mark Zuckerberg"],
   ["Che nome ha preso Twitter nel 2023?", "X"],
+  ["Chi ha fondato Facebook?", "Mark Zuckerberg"],
   ["Cosa vuol dire 'FOMO'?", "La paura di perdersi qualcosa (fear of missing out)"],
-  ["In che anno è nato YouTube?", "2005"] ] },
+  ["In che anno è nato YouTube?", "2005"],
+  ["Di cosa è la sigla 'GIF'?", "Graphics Interchange Format"] ] },
 { cat: "Cose da italiani", g: "Pop e Italia", c: '#d6e86a', qs: [
   ["Cosa non va mai messo nella carbonara secondo i puristi?", "La panna"],
-  ["Qual è il dolce di Natale di Verona a forma di stella?", "Il pandoro"],
   ["In quale città si corre il Palio in Piazza del Campo?", "Siena"],
-  ["Quale formaggio si usa nella carbonara tradizionale?", "Il pecorino romano"],
+  ["Di quale città è originario il pandoro?", "Verona"],
+  ["In quale città a Carnevale si fa la battaglia delle arance?", "Ivrea"],
   ["Come si chiama la maschera bolognese del dottore saccente?", "Il dottor Balanzone"] ] },
 { cat: "Animali assurdi", g: "Divertenti e assurde", c: '#6fe0a4', qs: [
   ["Qual è l'unico mammifero capace di volare davvero?", "Il pipistrello"],
+  ["Quale animale delle Ande sputa quando è infastidito?", "Il lama"],
   ["Quanti cuori ha un polpo?", "Tre"],
-  ["Di che colore è la lingua della giraffa?", "Viola scuro / blu"],
-  ["Quale animale ha impronte digitali quasi uguali a quelle umane?", "Il koala"],
-  ["Che forma ha la cacca del vombato?", "A cubetti"] ] },
+  ["Che forma ha la cacca del vombato?", "A cubetti"],
+  ["Quale animale ha impronte digitali quasi uguali a quelle umane?", "Il koala"] ] },
 { cat: "Domande trabocchetto", g: "Divertenti e assurde", c: '#ff8a5c', qs: [
+  ["Pesa di più un chilo di piume o un chilo di ferro?", "Uguale: un chilo"],
   ["Quanti mesi hanno 28 giorni?", "Tutti e dodici"],
-  ["Il papà di Maria ha cinque figlie: Lala, Lele, Lili, Lolo... come si chiama la quinta?", "Maria"],
   ["In una gara superi il secondo. In che posizione sei?", "Secondo"],
-  ["Un aereo cade sul confine tra Italia e Francia: dove seppelliscono i sopravvissuti?", "Da nessuna parte: sono vivi"],
-  ["Quale parola è scritta sbagliata in tutti i dizionari?", "\"Sbagliata\""] ] },
+  ["Un mattone pesa un chilo più mezzo mattone. Quanto pesa il mattone?", "2 chili"],
+  ["Una mazza e una palla costano 1,10 € in tutto. La mazza costa 1 € più della palla. Quanto costa la palla?", "5 centesimi"] ] },
 { cat: "Storia assurda", g: "Divertenti e assurde", c: '#b9a3ff', qs: [
-  ["Quale imperatore romano, secondo la leggenda, voleva fare console il suo cavallo?", "Caligola"],
+  ["Con quale animale di legno i Greci entrarono a Troia?", "Un cavallo"],
   ["Quale bibita all'inizio era venduta in farmacia come medicina?", "La Coca-Cola"],
+  ["Quale imperatore romano, secondo la leggenda, voleva fare console il suo cavallo?", "Caligola"],
   ["Contro quali uccelli l'esercito australiano ha perso una 'guerra' nel 1932?", "Gli emù"],
-  ["Quanto è durata la guerra più breve della storia, tra Regno Unito e Zanzibar (1896)?", "Meno di un'ora (circa 40 minuti)"],
-  ["Quale papa, nell'897, fece processare il cadavere del suo predecessore Formoso?", "Stefano VI"] ] },
+  ["Quanto è durata la guerra più breve della storia, tra Regno Unito e Zanzibar (1896)?", "Meno di un'ora (circa 40 minuti)"] ] },
 { cat: "Cibo strano", g: "Divertenti e assurde", c: '#ffd98a', qs: [
-  ["Quale spezia, a peso, costa quasi quanto l'oro?", "Lo zafferano"],
+  ["Quali animali col guscio si mangiano in Francia con burro e aglio?", "Le lumache (escargot)"],
+  ["Quale spezia, a peso, è la più cara del mondo?", "Lo zafferano"],
   ["Come si chiama il formaggio sardo con le larve vive dentro?", "Casu marzu"],
   ["Quale frutto tropicale puzza così tanto da essere vietato sui mezzi pubblici in alcuni Paesi asiatici?", "Il durian"],
-  ["Da quale animale 'passa' il Kopi Luwak, il caffè più caro del mondo?", "Dallo zibetto (dalla sua cacca)"],
-  ["Come si chiama lo squalo fermentato che si mangia in Islanda?", "Hákarl"] ] }
+  ["Da quale animale 'passa' il Kopi Luwak, uno dei caffè più cari del mondo?", "Dallo zibetto (dalla sua cacca)"] ] }
 ];
 
 /* ============ Luoghi per Dove siamo? ============
@@ -2116,7 +2123,7 @@ const Coco = {
   },
   newRound(S) {
     const g = S.game;
-    g.round++; g.black = Coco.drawB(g);
+    g.round++; g.black = Coco.drawB(g); g.rush = false; g.deadline = null;
     g.subs = {}; g.risk = {}; g.reveal = []; g.winner = null; g.phase = 'play'; g.deltas = {};
     Coco.refill(S);
   },
@@ -2124,10 +2131,11 @@ const Coco = {
   check(S) {
     const g = S.game; if (g.phase !== 'play') return;
     const exp = Coco.expected(S);
-    if (exp.length && exp.every(id => g.subs[id])) Coco.toJudge(S);
+    if (exp.length && exp.every(id => g.subs[id])) Coco.toJudge(S); else rushLast(g, exp, g.subs);
   },
+  tick(S) { const g = S.game; if (g.phase !== 'play' || !g.deadline || Date.now() < g.deadline + 1200) return false; Coco.toJudge(S); return true; },
   toJudge(S) {
-    const g = S.game;
+    const g = S.game; g.deadline = null;
     const entries = Object.entries(g.subs).map(([pid, cards]) => ({ pid, cards }));
     if (!entries.length) return;
     g.reveal = shuffle(entries); g.phase = 'judge';
@@ -2166,7 +2174,7 @@ const Coco = {
   },
   view(S, pid) {
     const g = S.game, exp = Coco.expected(S);
-    const v = { screen: 'coco', phase: g.phase, black: g.black, need: cocoNeed(g.black), round: g.round, target: g.target, done: !!g.subs[pid],
+    const v = { screen: 'coco', rush: !!g.rush, left: g.phase === 'play' && g.deadline ? timeLeft(g.deadline) : null, phase: g.phase, black: g.black, need: cocoNeed(g.black), round: g.round, target: g.target, done: !!g.subs[pid],
       myPts: g.deltas[pid] || 0, hand: g.hands[pid] || [], mySub: g.subs[pid] || null, myRisk: !!g.risk[pid],
       pending: exp.filter(id => !g.subs[id]).map(id => S.players[id].name), nSubs: Object.keys(g.subs).length, nExp: exp.length };
     if (g.phase !== 'play') v.reveal = g.reveal.map(e => e.cards);
@@ -2178,7 +2186,7 @@ const Coco = {
   },
   authorLine(a) { return `<em>${esc(a.name)} ${riskTag(a)}${a.pts ? ` <b>${fmtN(a.pts)}</b>` : ''}</em>`; },
   playerHTML(v) {
-    let h = `<div class="topbar"><span class="pill">${I('layers')}Round ${v.round}</span><span class="pill">${I('judge')}Giudica l'host</span></div>`;
+    let h = `<div class="topbar"><span class="pill">${I('layers')}Round ${v.round}</span><span class="pill">${I('judge')}Giudica l'host</span>${timerPill(v.left)}</div>`;
     let sticky = '';
     if (v.phase === 'over') return h + finalHTML(v.standings) + `<div class="hint center">Aspetta l'host per il prossimo gioco</div>`;
     if (v.phase === 'play') {
@@ -2202,7 +2210,7 @@ const Coco = {
   },
   hostHTML(S) {
     const g = S.game;
-    let h = `<div class="topbar"><span class="pill">${I('layers')}Round ${g.round}</span><span class="pill">${S.mode === 'teams' ? 'La squadra' : 'Si'} vince a ${g.target}</span></div>`;
+    let h = `<div class="topbar"><span class="pill">${I('layers')}Round ${g.round}</span><span class="pill">${S.mode === 'teams' ? 'La squadra' : 'Si'} vince a ${g.target}</span>${g.phase === 'play' && g.deadline ? timerPill(timeLeft(g.deadline)) : ''}</div>`;
     if (g.phase === 'over') return h + finalHTML(standings(S, null)) + overButtons();
     h += blackCard(g.black, g.winner ? g.reveal[g.winner.idx].cards : null);
     const author = e => ({ name: S.players[e.pid]?.name || '?', risk: !!g.risk[e.pid], pts: g.deltas[e.pid] || 0 });
@@ -2238,6 +2246,13 @@ function wtext(c) { const a = [].concat(c); return a.length > 1 ? a.map((x, i) =
 
 /* ============ Motore comune dei giochi a round (Asta, Dove siamo?, Che anno è?) ============
    Ogni round: tutti mandano una stima, poi si rivela la risposta e si assegnano i punti. */
+/* fretta all'ultimo (scelta dell'utente): quando manca una sola persona le restano 10 secondi, poi si va avanti.
+   Solo da 3 giocatori in su: in 2 chi risponde per primo metterebbe subito fretta all'altro */
+const RUSH_MS = 10000;
+function rushLast(g, act, done) {
+  if (g.rush || act.length < 3 || act.filter(id => !done[id]).length !== 1) return;
+  g.rush = true; const t = Date.now() + RUSH_MS; if (!g.deadline || g.deadline > t) g.deadline = t;
+}
 function roundGame(cfg) {
   const M = Object.assign({ min: 1, ready: true }, cfg, {
     start(S) {
@@ -2250,7 +2265,7 @@ function roundGame(cfg) {
         if (cfg.after) cfg.after(g);
       }).catch(() => { if (H && H.S.game === g) { g.phase = 'error'; commit(); } });
     },
-    arm(g) { g.deadline = g.timer ? Date.now() + g.timer * 1000 : null; },
+    arm(g) { g.rush = false; g.deadline = g.timer ? Date.now() + g.timer * 1000 : null; },
     cur: g => g.items[g.idx],
     onAction(S, pid, a) {
       const g = S.game;
@@ -2259,7 +2274,7 @@ function roundGame(cfg) {
         g.guesses[pid] = { v, risk: cfg.noLuck ? false : useLuck(S, pid, a.risk) }; M.check(S);
       } else if (cfg.act) { cfg.act(S, pid, a); }
     },
-    check(S) { const g = S.game; if (g.phase !== 'guess') return; const act = activeIds(S); if (act.length && act.every(id => g.guesses[id])) M.reveal(S); },
+    check(S) { const g = S.game; if (g.phase !== 'guess') return; const act = activeIds(S); if (act.length && act.every(id => g.guesses[id])) M.reveal(S); else rushLast(g, act, g.guesses); },
     reveal(S) {
       const g = S.game; if (g.phase !== 'guess') return;
       const rows = Object.entries(g.guesses).filter(([pid]) => S.players[pid]).map(([pid, x]) => ({ pid, guess: x.v, risk: x.risk, pts: 0, note: '' }));
@@ -2270,7 +2285,7 @@ function roundGame(cfg) {
       roastRound(S, Object.fromEntries(activeIds(S).map(id => [id, (rows.find(r => r.pid === id) || { pts: 0 }).pts])));
     },
     next(S) { const g = S.game; g.idx++; g.guesses = {}; g.results = null; g.phase = 'guess'; M.arm(g); },
-    tick(S) { const g = S.game; if (g.phase === 'guess' && g.deadline && Date.now() >= g.deadline + (cfg.autoSend ? 1500 : 0)) { M.reveal(S); return true; } return false; },
+    tick(S) { const g = S.game; if (g.phase === 'guess' && g.deadline && Date.now() >= g.deadline + 1500) { M.reveal(S); return true; } return false; },
     onJoin(S) { M.check(S); },
     onLeave(S) { M.check(S); },
     onKick(S, pid) { delete S.game.guesses[pid]; M.check(S); },
@@ -2286,7 +2301,7 @@ function roundGame(cfg) {
       const v = { screen: cfg.id, phase: g.phase, n: g.idx + 1, total: g.items.length, isLast: g.idx === g.items.length - 1,
         left: g.phase === 'guess' ? timeLeft(g.deadline) : null, mine: mine ? mine.v : null, myRisk: !!(mine && mine.risk), done: !!mine,
         nGuess: Object.keys(g.guesses).length, nAct: act.length, pending: act.filter(id => !g.guesses[id]).map(id => S.players[id].name),
-        item: it ? cfg.itemView(it) : null };
+        item: it ? cfg.itemView(it) : null, rush: !!g.rush };
       if (cfg.viewExtra && it && pid) cfg.viewExtra(S, pid, v);
       if (g.phase === 'reveal' && it) {
         v.answer = cfg.answerView(it);
@@ -2354,6 +2369,7 @@ const GEO_TIMER_OPTS = [[0, 'Nessun limite'], [60, '1 minuto'], [90, '1 minuto e
 /* cifre con i puntini delle migliaia (anche 4 cifre: 8.500) */
 const fmtNum = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const fmtEUR = n => fmtNum(n) + ' €';
+const fmtNum2 = n => (n < 0 ? '−' : '') + fmtNum(Math.abs(n));
 /* la cifra a parole, sotto il campo dell'offerta */
 function eurWords(n) {
   const f = (x, d) => x.toLocaleString('it-IT', { maximumFractionDigits: d });
@@ -2404,7 +2420,8 @@ const Auction = roundGame({
     const el = document.getElementById('aguess'); const n = Number(String(el ? el.value : P.draft || '').replace(/\D/g, ''));
     if (!(n > 0)) { toast('Scrivi la cifra in euro, es. 2.500.000'); return null; }
     el && el.blur(); return n;
-  }
+  },
+  autoValue() { const el = document.getElementById('aguess'), n = Number(String(el ? el.value : P.draft || '').replace(/\D/g, '')); return n > 0 ? n : null; }
 });
 Auction.preview = s => { const n = Number(String(s).replace(/\D/g, '')); return n > 0 ? '= ' + eurWords(n) : 'Scrivi solo il numero: i puntini li metto io'; };
 
@@ -2849,6 +2866,7 @@ const Geo = roundGame({
     ? `<a href="https://www.google.com/maps/@?api=1&map_action=pano&pano=${encodeURIComponent(v.answer.pano)}" target="_blank" rel="noopener">Apri il punto in Google Maps</a>`
     : `<a href="${wikiLink(v.answer.wt)}" target="_blank" rel="noopener">Foto e info su Wikipedia</a>`}</div></div><div class="mapslot" data-map="reveal"></div>`,
   collect() { if (!P.pin) { toast('Tocca la mappa per mettere il segnaposto'); return null; } P.mapOpen = false; return P.pin; },
+  autoValue: () => P.pin || null,
   mount(v) {
     const sv = $app.querySelector('.svslot');
     if (sv && v.item && v.item.sv) svMount(sv, v.item, 'sv' + v.n + '|' + v.item.pano, v.lucky === 'malus' && v.phase === 'guess');
@@ -3001,7 +3019,7 @@ function setYear(y) {
 }
 const Time = roundGame({
   id: 'time', short: 'Che anno è?', name: 'Che anno è?', icon: 'calendar', color: '#ff9c8a', desc: "Guarda la foto storica: indovina l'anno e il luogo", unit: 'Foto',
-  rounds: 5, timerKey: 'timeTimer', loadingText: 'Cerco le foto storiche…', noLuck: true, autoSend: true,
+  rounds: 5, timerKey: 'timeTimer', loadingText: 'Cerco le foto storiche…', noLuck: true,
   pool: () => PHOTOS.filter(a => a.lat != null),
   prepare: (pool, n) => withPhotos(pool, n, PHOTOS, 'p'),
   itemView: a => ({ img: a.img, ek: a.ek }),
@@ -3075,7 +3093,7 @@ const Quiz = {
     if (picked.length < QUIZ_MIN) shuffle(QUIZ).forEach(c => { if (picked.length < 4 && !picked.includes(c)) picked.push(c); });
     const cats = picked.slice(0, QUIZ_MAX).map(c => ({ name: c.cat, color: c.c, qs: c.qs.map((q, i) => ({ q: q[0], ans: q[1], v: (i + 1) * 100 })) }));
     const act = activeIds(S);
-    S.game = { type: 'quiz', cats, used: {}, phase: 'pick', picker: S.order.find(id => act.includes(id)) || null, cur: null, qn: 0, risk: false, result: null, luckUsed: {} };
+    S.game = { type: 'quiz', cats, used: {}, phase: 'pick', picker: S.order.find(id => act.includes(id)) || null, cur: null, qn: 0, risk: false, result: null, luckUsed: {}, step: 100, adj: {} };
   },
   /* se chi ha il turno non c'è più, passa al prossimo connesso */
   fixPicker(S) {
@@ -3091,7 +3109,7 @@ const Quiz = {
   pick(S, ci, vi) {
     const g = S.game; if (g.phase !== 'pick') return;
     if (!g.cats[ci] || !g.cats[ci].qs[vi] || g.used[ci + '-' + vi]) return;
-    g.used[ci + '-' + vi] = true; g.cur = { ci, vi }; g.qn++; g.risk = false; g.result = null; g.phase = 'q';
+    g.used[ci + '-' + vi] = true; g.cur = { ci, vi }; g.qn++; g.risk = false; g.result = null; g.phase = 'q'; g.step = g.cats[ci].qs[vi].v; g.adj = {};
   },
   q: g => g.cats[g.cur.ci].qs[g.cur.vi],
   onAction(S, pid, a) {
@@ -3117,7 +3135,21 @@ const Quiz = {
     else if (a === 'skip' && g.phase === 'q') { g.result = null; g.phase = 'rev'; }
     else if (a === 'next' && g.phase === 'rev') { g.cur = null; Quiz.passTurn(S); g.phase = Quiz.remaining(g) ? 'pick' : 'over'; }
     else if (a === 'end') g.phase = 'over';
+    else if (a === 'step' && [100, 200, 300, 400, 500].includes(+d.v)) g.step = +d.v;
+    else if ((a === 'plus' || a === 'minus') && g.phase !== 'over') {
+      /* punti dati o tolti dall'host quando vuole, a prescindere dalla risposta; a squadre vanno alla squadra (sul primo membro) */
+      const e = tourEnts(S).find(x => x.id === d.id), pid = e && e.members[0]; if (!pid) return;
+      const n = (a === 'plus' ? 1 : -1) * (g.step || 100);
+      S.players[pid].score += n; g.adj = g.adj || {}; g.adj[e.id] = (g.adj[e.id] || 0) + n;
+    }
   },
+  /* i punteggi di tutti, sempre in vista sul telefono dell'host */
+  scorePanel(S) {
+    const g = S.game, st = g.step || 100;
+    return `<div class="card qscores"><div class="qsh"><h2>Punteggi</h2><div class="qsteps" role="group" aria-label="Quanti punti dare o togliere">${[100, 200, 300, 400, 500].map(v => `<button class="${v === st ? 'on' : ''}" data-act="hg" data-a="step" data-v="${v}" aria-pressed="${v === st}">${v}</button>`).join('')}</div></div>` +
+      `<ul class="plist">` + tourEnts(S).map(e => `<li>${av(e.short || e.name, e.color, 'sm', !!e.team)}<span class="nm">${esc(e.name)}</span><span class="qstep"><button class="btn icon" data-act="hg" data-a="minus" data-id="${esc(e.id)}" aria-label="Togli ${st} punti a ${esc(e.name)}">${I('minus')}</button><b class="${entScore(S, e) < 0 ? 'neg' : ''}">${fmtNum2(entScore(S, e))}</b><button class="btn icon" data-act="hg" data-a="plus" data-id="${esc(e.id)}" aria-label="Dai ${st} punti a ${esc(e.name)}">${I('plus')}</button></span></li>`).join('') + `</ul></div>`;
+  },
+  adjHTML(list) { return list && list.length ? `<ul class="plist res">` + list.map(r => `<li>${av(r.name, r.color, 'sm', !!r.team)}<span class="nmw"><span class="nm">${esc(r.name)}</span><span class="g">punti dati dall'host</span></span><span class="pts ${r.pts < 0 ? 'neg' : ''}">${fmtN(r.pts)}</span></li>`).join('') + `</ul>` : ''; },
   board: g => ({ cats: g.cats.map(c => ({ name: c.name, color: c.color })), used: g.cats.map((c, ci) => c.qs.map((q, vi) => !!g.used[ci + '-' + vi])) }),
   nextName(S) { const g = S.game, act = activeIds(S), i = S.order.indexOf(g.picker); const id = S.order.slice(i + 1).concat(S.order.slice(0, i + 1)).find(x => act.includes(x)); return S.players[id]?.name || '—'; },
   /* NB: la vista dei giocatori non contiene mai la risposta */
@@ -3126,6 +3158,7 @@ const Quiz = {
     const v = { screen: 'quiz', phase: g.phase, round: g.qn, total: g.cats.length * 5, board: Quiz.board(g),
       pickerName: S.players[g.picker]?.name || '—', isPicker: pid === g.picker, riskOn: g.risk, done: g.phase !== 'pick' || pid !== g.picker,
       nextName: g.phase === 'rev' ? Quiz.nextName(S) : '' };
+    if (g.phase === 'rev') v.adj = tourEnts(S).filter(e => (g.adj || {})[e.id]).map(e => ({ name: e.short || e.name, color: e.color, team: !!e.team, pts: g.adj[e.id] }));
     if (g.cur) { const q = Quiz.q(g), c = g.cats[g.cur.ci]; v.q = { text: q.q, v: q.v, cat: c.name, color: c.color }; }
     if (r) v.result = { name: S.players[r.pid]?.name || '?', color: S.players[r.pid]?.color, ok: r.ok, pts: r.pts, risk: r.risk, me: r.pid === pid };
     return v;
@@ -3142,9 +3175,9 @@ const Quiz = {
     return h + `</div></div>`;
   },
   qcard: q => `<div class="qcard"><div class="qmeta"><span class="qcat" style="--c:${q.color}">${esc(q.cat)}</span><span class="qval">${q.v}</span></div><div class="qtext">${esc(q.text)}</div></div>`,
-  resultHTML(r) {
-    if (!r) return `<div class="hint center">Domanda saltata, nessun punto.</div>`;
-    return `<ul class="plist res"><li class="${r.me ? 'me' : ''}">${av(r.name, r.color, 'sm')}<span class="nmw"><span class="nm">${esc(r.name)} ${riskTag(r)}</span><span class="g">${r.ok ? 'risposta giusta' : 'risposta sbagliata'}</span></span><span class="pts ${r.pts < 0 ? 'neg' : ''}">${fmtN(r.pts) || '0'}</span></li></ul>`;
+  resultHTML(r, adj) {
+    if (!r) return Quiz.adjHTML(adj) || `<div class="hint center">Nessun punto per questa domanda.</div>`;
+    return `<ul class="plist res"><li class="${r.me ? 'me' : ''}">${av(r.name, r.color, 'sm')}<span class="nmw"><span class="nm">${esc(r.name)} ${riskTag(r)}</span><span class="g">${r.ok ? 'risposta giusta' : 'risposta sbagliata'}</span></span><span class="pts ${r.pts < 0 ? 'neg' : ''}">${fmtN(r.pts) || '0'}</span></li></ul>` + Quiz.adjHTML(adj);
   },
   head(v) { return `<div class="topbar"><span class="pill">${I('grid')}Casella ${Math.min(v.round || 1, v.total)} di ${v.total}</span><span class="pill">${I('star')}Turno di ${esc(v.pickerName)}</span></div>`; },
   playerHTML(v) {
@@ -3159,8 +3192,8 @@ const Quiz = {
       else h += `<div class="notice">${I('wait')}<span>Risponde <b>${esc(v.pickerName)}</b>${v.riskOn ? ` <span class="rtag risk">${I('dice')}rischia</span>` : ''}</span></div>`;
     } else {
       const r = v.result;
-      h += Quiz.qcard(v.q) + `<div class="winner">${!r ? 'Domanda saltata' : r.me ? (r.ok ? 'Giusto! ' + fmtN(r.pts) : 'Sbagliato, ' + fmtN(r.pts)) : (r.ok ? 'Giusta!' : 'Sbagliata!')}</div>`;
-      h += Quiz.resultHTML(r) + `<div class="hint center">Prossimo turno: ${esc(v.nextName)}</div>`;
+      h += Quiz.qcard(v.q) + `<div class="winner">${!r ? 'Domanda chiusa' : r.me ? (r.ok ? 'Giusto! ' + fmtN(r.pts) : 'Sbagliato, ' + fmtN(r.pts)) : (r.ok ? 'Giusta!' : 'Sbagliata!')}</div>`;
+      h += Quiz.resultHTML(r, v.adj) + `<div class="hint center">Prossimo turno: ${esc(v.nextName)}</div>`;
     }
     return h;
   },
@@ -3170,7 +3203,7 @@ const Quiz = {
     const v = Quiz.view(S, null);
     let h = Quiz.head(v);
     if (g.phase === 'pick') {
-      return h + `<div class="notice judge">${I('star')}<span>Turno di <b>${esc(v.pickerName)}</b>: fatti dire categoria e valore e tocca la casella.</span></div>` + Quiz.boardHTML(v.board, 'host') +
+      return h + `<div class="notice judge">${I('star')}<span>Turno di <b>${esc(v.pickerName)}</b>: fatti dire categoria e valore e tocca la casella.</span></div>` + Quiz.boardHTML(v.board, 'host') + Quiz.scorePanel(S) +
         `<div class="btns"><button class="btn ghost" data-act="hg" data-a="end" data-ask="Chiudere il tabellone e mostrare la classifica?">Chiudi e mostra la classifica</button></div>`;
     }
     const q = Quiz.q(g);
@@ -3179,11 +3212,11 @@ const Quiz = {
       const m = g.risk ? 2 : 1;
       h += `<div class="card judgebox"><div class="who">Risponde ${esc(v.pickerName)} ${g.risk ? `<span class="rtag risk">${I('dice')}rischia</span>` : ''}</div><p class="muted">Ascolta la risposta e decidi.</p>
         <div class="btns two"><button class="btn ok big" data-act="hg" data-a="right">${I('check')}Giusta ${fmtN(q.v * m)}</button><button class="btn danger big" data-act="hg" data-a="wrong">${I('x')}Sbagliata ${fmtN(-q.v * m)}</button></div></div>
-        <div class="btns"><button class="btn ghost" data-act="hg" data-a="skip">Salta la domanda (nessun punto)</button></div>`;
+        <div class="btns"><button class="btn ghost" data-act="hg" data-a="skip">Chiudi la domanda senza giudicare</button></div>`;
     } else {
-      h += Quiz.resultHTML(g.result && v.result) + `<button class="btn big" data-act="hg" data-a="next">${Quiz.remaining(g) ? 'Prossimo turno: ' + esc(v.nextName) : 'Classifica finale'}</button>`;
+      h += Quiz.resultHTML(g.result && v.result, v.adj) + `<button class="btn big" data-act="hg" data-a="next">${Quiz.remaining(g) ? 'Prossimo turno: ' + esc(v.nextName) : 'Classifica finale'}</button>`;
     }
-    return h;
+    return h + Quiz.scorePanel(S);
   }
 };
 
@@ -3660,7 +3693,7 @@ const GAMES = { coco: Coco, quiz: Quiz, auction: Auction, geo: Geo, time: Time, 
 /* ============ HOST ============ */
 let H = null; // {peer, conns: Map, S, code, sel}
 let TEST = null; // modalità prova: {tab:'me'|'host', bot:{}} — host e giocatore sullo stesso telefono, più i bot
-const DEFAULT_SETTINGS = { cocoTarget: 5, handSize: 7, auctionRounds: 10, auctionTimer: 45, quizCats: 4, quizSel: [], geoRounds: 5, geoTimer: 120, geoZone: 'world', geoMode: 'sv', timeRounds: 8, timeTimer: 45, luck: 3, bombLives: 2, bombTeam: 'all', feudRounds: 5 };
+const DEFAULT_SETTINGS = { cocoTarget: 3, handSize: 7, auctionRounds: 5, auctionTimer: 30, quizCats: 4, quizSel: [], geoRounds: 3, geoTimer: 90, geoZone: 'world', geoMode: 'sv', timeRounds: 8, timeTimer: 45, luck: 3, bombLives: 2, bombTeam: 'all', feudRounds: 3 };
 const freshState = () => ({ players: {}, order: [], kicked: [], game: null, mode: 'ffa', nTeams: 2, teams: [], draw: null, drawn: false, colorN: 0, tour: freshTour(), settings: Object.assign({}, DEFAULT_SETTINGS) });
 const activeIds = S => S.order.filter(id => S.players[id] && S.players[id].connected);
 
@@ -3924,7 +3957,7 @@ function playersPanel(S, inGame) {
   const row = id => {
     const p = S.players[id], ti = teamIdx(S, id), t = S.teams[ti];
     return `<li class="${p.connected ? '' : 'off'}">${av(p.name, p.color)}<span class="nm">${esc(p.name)}${p.bot ? `<span class="bottag">${I('bot')}bot</span>` : ''}${TEST && P && id === P.pid ? ' (tu)' : ''}${p.connected ? '' : ' <span class="offtag">offline</span>'}</span>${t ? `<span class="tbadge" style="--c:${t.color};font-size:13px;padding:2px 8px">${esc(t.name)}</span>` : ''}
-      ${inGame ? `<span class="step"><button class="btn icon" data-act="score" data-id="${esc(id)}" data-d="-1" aria-label="Togli un punto a ${esc(p.name)}">${I('minus')}</button><b>${p.score}</b><button class="btn icon" data-act="score" data-id="${esc(id)}" data-d="1" aria-label="Dai un punto a ${esc(p.name)}">${I('plus')}</button><button class="btn icon kickb" data-act="kick" data-id="${esc(id)}" ${p.bot ? '' : `data-ask="Espellere ${esc(p.name)}?"`} aria-label="Espelli ${esc(p.name)}">${I('x')}</button></span>`
+      ${inGame && S.game && S.game.type === 'quiz' ? '' : inGame ? `<span class="step"><button class="btn icon" data-act="score" data-id="${esc(id)}" data-d="-1" aria-label="Togli un punto a ${esc(p.name)}">${I('minus')}</button><b>${p.score}</b><button class="btn icon" data-act="score" data-id="${esc(id)}" data-d="1" aria-label="Dai un punto a ${esc(p.name)}">${I('plus')}</button><button class="btn icon kickb" data-act="kick" data-id="${esc(id)}" ${p.bot ? '' : `data-ask="Espellere ${esc(p.name)}?"`} aria-label="Espelli ${esc(p.name)}">${I('x')}</button></span>`
         : `<button class="btn sm ghost icon kickb" data-act="kick" data-id="${esc(id)}" ${p.bot ? '' : `data-ask="Espellere ${esc(p.name)}?"`} aria-label="Espelli ${esc(p.name)}">${I('x')}</button>`}</li>`;
   };
   return `<details class="card" ${inGame ? '' : 'open'}><summary>${I('users')}Giocatori <span class="cnt">${act}/${S.order.length}</span>${I('chev', 'chev')}</summary>` +
@@ -4111,7 +4144,7 @@ function wheelFocus(spin, wrapSel) {
 
 /* ============ GIOCATORE ============ */
 /* versione della pagina: l'host la manda a tutti; chi ne ha una diversa (pagina vecchia rimasta salvata) vede un avviso */
-const VERSION = '2026-12-21.9';
+const VERSION = '2026-12-25.2';
 async function reloadFresh() {
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
@@ -4204,7 +4237,7 @@ function renderPlayer() {
   const sp = v.draw && v.draw.spin;
   const rkey = [v.screen, v.round || v.n || '', v.phase || '', v.done ? 1 : 0, P.status ? 1 : 0].join('|');
   const M = GAMES[v.screen];
-  if (rkey === P.rkey && !P.status && M && M.patch && M.patch(v)) { const sc = $app.querySelector('.scores'); if (sc) sc.innerHTML = scoresInner(v); return; }
+  if (rkey === P.rkey && !P.status && M && M.patch && M.patch(v)) { const tb = $app.querySelector('.topbar'); if (tb && v.left != null && !document.getElementById('atimer')) tb.insertAdjacentHTML('beforeend', timerPill(v.left)); const sc = $app.querySelector('.scores'); if (sc) sc.innerHTML = scoresInner(v); return; }
   P.rkey = rkey;
   if (v.screen === 'lobby') h += lobbyHTML(v);
   else if (M && M.playerHTML) { h += M.playerHTML(v); if (v.phase === 'over' && !M.tiebreak) h += tourAfterGameHTML(v.tour); if (!M.tiebreak && !M.noScores) h += `<div class="scores">${scoresInner(v)}</div>`; }
@@ -4489,7 +4522,8 @@ setInterval(() => {
   if (P && P.deadline) {
     upd(P.deadline);
     const v = P.view, M = v && GAMES[v.screen], k = v && v.screen + v.n;
-    if (M && M.autoValue && v.phase === 'guess' && !v.done && P.autoSent !== k && P.deadline - Date.now() < 900) { P.autoSent = k; sendAct({ type: 'guess', v: M.autoValue(), risk: false }); }
+    if (M && M.autoValue && v.phase === 'guess' && !v.done && P.autoSent !== k && P.deadline - Date.now() < 900) { const av = M.autoValue(); if (av != null) { P.autoSent = k; sendAct({ type: 'guess', v: av, risk: !M.noLuck && !!P.risk }); } }
+    if (v && v.screen === 'coco' && v.phase === 'play' && !v.done && P.autoSent !== 'coco' + v.round && P.deadline - Date.now() < 900 && (P.picks || []).length === v.need) { P.autoSent = 'coco' + v.round; ACT.psubmit(); }
   }
   if (TEST && H) botTick();
   fxTimer(); fabSync();
