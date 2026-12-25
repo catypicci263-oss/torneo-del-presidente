@@ -3954,7 +3954,7 @@ class QrConn {
     const pc = this.pc = new RTCPeerConnection({ iceServers: [] }), dc = this.dc = pc.createDataChannel('t', { negotiated: true, id: 0 });
     dc.onopen = () => this.set(true);
     dc.onclose = () => this.close();
-    dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } this.emit('data', m); };
+    dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } this.set(true); this.emit('data', m); };
     pc.onconnectionstatechange = () => { const s = pc.connectionState; if (s === 'connected' && dc.readyState === 'open') this.set(true); else if (s === 'failed') this.set(false); };
   }
   on(e, f) { (this.h[e] = this.h[e] || []).push(f); }
@@ -4145,8 +4145,9 @@ function freeAv(S) {
   const list = free.length ? free : AV_IDS; return list[Math.random() * list.length | 0];
 }
 function hostOnMsg(conn, m) {
-  const S = H.S;
-  if (!m || typeof m !== 'object') return;
+  if (!H || !m || typeof m !== 'object') return;
+  const S = H.S; conn.last = Date.now();
+  if (m.t === 'ping') { conn.hb = true; try { conn.send({ t: 'pong' }); } catch (e) {} return; }
   if (m.t === 'join') {
     const pid = String(m.pid || '').slice(0, 20);
     let name = String(m.name || '').trim().slice(0, 16) || 'Giocatore';
@@ -4181,8 +4182,38 @@ function hostOnMsg(conn, m) {
     commit();
   }
 }
+/* ---- battito: ogni 2,5 s il giocatore manda "ping" e l'host risponde "pong" ----
+   Senza, un telefono bloccato o rimasto senza rete per mezzo minuto restava congelato per sempre: il collegamento era morto ma
+   nessuno dei due lo sapeva. Il giocatore, dopo 8 s di silenzio (3 s se si è appena riacceso), rifà il collegamento da capo;
+   l'host, dopo 25 s, lo segna scollegato e la partita va avanti. Con una pagina vecchia dall'altra parte (niente ping) non fa nulla. */
+const HB = { t: 0, ping: 0 }, HB_P = 8000, HB_H = 25000;
+function hbTick() {
+  const now = Date.now(), gap = HB.t ? now - HB.t : 0, woke = gap > 4000; HB.t = now;
+  if (TEST) return;
+  if (H) {
+    if (woke) {   /* si è riacceso il telefono dell'host: si dà tempo a tutti e si rinfresca il collegamento col server */
+      for (const c of H.conns.values()) c.last = now;
+      if (gap > 8000 && H.peer && !H.peer.destroyed && !H.peer.disconnected) try { H.peer.disconnect(); } catch (e) {}
+    }
+    for (const c of [...H.conns.values()]) if (c.hb && now - c.last > HB_H) { if (c instanceof QrConn) c.set(false); else { try { c.close(); } catch (e) {} hostOnClose(c); } }
+  }
+  const c = P && !P.kicked && P.conn;
+  if (c && (P.connected || P.local)) {
+    if (!c.last) c.last = now;
+    if (woke) c.last = Math.max(c.last, now - HB_P + 3000);
+    if (woke || now - HB.ping >= 2500) { HB.ping = now; try { c.send({ t: 'ping' }); } catch (e) {} }
+    if (P.connected && c.hb && now - c.last > HB_P) playerLost();
+  }
+}
+function playerLost() {
+  const c = P.conn;
+  if (P.local) return c.set(false);   /* coi QR: se la rete torna si riprende da solo, altrimenti si rifà il codice */
+  P.conn = null; P.connected = false; P.status = "Connessione con l'host persa, riprovo…";
+  try { c.close(); } catch (e) {} try { P.peer.destroy(); } catch (e) {}
+  createPlayerPeer(); renderPlayer();
+}
 function hostOnClose(conn) {
-  if (!conn.pid || H.conns.get(conn.pid) !== conn) return;
+  if (!H || !conn.pid || H.conns.get(conn.pid) !== conn) return;
   H.conns.delete(conn.pid);
   const p = H.S.players[conn.pid]; if (p) p.connected = false;
   if (H.S.game && GAMES[H.S.game.type].onLeave) GAMES[H.S.game.type].onLeave(H.S, conn.pid);
@@ -4204,6 +4235,7 @@ function viewFor(pid) {
   return Object.assign(base, { screen: 'lobby', nextGame: GAMES[H.sel]?.name, draw: drawView(S), drawn: S.drawn, gspin: gspinView(S) });
 }
 function commit() {
+  H.S.order = H.S.order.filter(id => H.S.players[id]);   /* mai un giocatore che non c'è più: bloccherebbe la vista di tutti */
   const G = H.S.game;
   if (G && G.phase === 'over' && !G.roasted && !GAMES[G.type].tiebreak) { G.roasted = true; roastGame(H.S); }
   if (G) tourAward(H.S);
@@ -4219,7 +4251,7 @@ function kick(pid) {
   const c = H.conns.get(pid); if (c) { try { c.send({ t: 'kicked' }); } catch (e) {} H.conns.delete(pid); setTimeout(() => { try { c.close(); } catch (e) {} }, 300); }
   delete S.players[pid]; S.order = S.order.filter(x => x !== pid);
   S.teams.forEach(t => t.members = t.members.filter(x => x !== pid));
-  if (S.draw) S.draw.queue = S.draw.queue.filter(x => x !== pid);
+  if (S.draw) { S.draw.queue = S.draw.queue.filter(x => x !== pid); S.draw.done = S.draw.done.filter(x => x !== pid); }
   if (S.game && GAMES[S.game.type].onKick) GAMES[S.game.type].onKick(S, pid);
   commit();
 }
@@ -4591,12 +4623,14 @@ function connectToHost() {
   if (P.kicked) return;
   const conn = P.peer.connect(PREFIX + P.code, { reliable: true });
   P.conn = conn;
-  const to = setTimeout(() => { if (!conn.open && P && P.conn === conn) { try { conn.close(); } catch (e) {} retryLater(); } }, 20000);
+  const to = setTimeout(() => { if (!conn.open && P && P.conn === conn) { try { conn.close(); } catch (e) {} retryLater(); } }, P.view ? 8000 : 20000);   /* la prima volta con calma (rete lenta), poi si riprova più in fretta */
   conn.on('open', () => { clearTimeout(to); P.connected = true; P.status = ''; conn.send(Object.assign({ t: 'join', pid: P.pid, name: P.name }, myAv())); });
   conn.on('data', playerOnMsg);
   conn.on('close', () => { clearTimeout(to); if (!P || P.conn !== conn) return; P.connected = false; if (!P.kicked) { P.status = "Connessione con l'host persa, riprovo…"; renderPlayer(); retryLater(); } });
 }
 function playerOnMsg(m) {
+    if (!P || !m) return;
+    if (P.conn) { P.conn.last = Date.now(); if (m.t === 'pong') { P.conn.hb = true; return; } }
     if (m.t === 'react') { showReact(m); return; }
     if (m.t === 'view') {
       const prev = P.view, v = P.view = m.v;
@@ -4893,7 +4927,12 @@ const ACT = {
   tbchamp: d => { H.S.tour.champ[d.t] = d.id; commit(); },
   tbstart: () => { const S = H.S; if (!tourComplete(S) || S.tour.champion || tourLeaders(S).length < 2) return; Bomb.start(S); commit(); },
   bsend: () => { const i = document.getElementById('bword'); if (!i || !i.value.trim()) return; sendAct({ type: 'word', w: i.value }); i.focus(); },
-  hg: d => { GAMES[H.S.game.type].hostAction(H.S, d.a, d); commit(); },
+  /* doppio tocco col dito su "Prossimo round" o "Salta": il secondo cadrebbe su un altro bottone della schermata nuova (es. "Rivela") */
+  hg: d => {
+    const now = Date.now(); if (!H.S.game || now - (H.hgT || 0) < 320) return;
+    if ((d.a === 'next' || d.a === 'skip') && now - TOUCH.t < 1000) H.hgT = now;
+    GAMES[H.S.game.type].hostAction(H.S, d.a, d); commit();
+  },
   fbuzz: () => sendAct({ type: 'buzz' }),
   fchoose: d => sendAct({ type: 'choose', play: d.p === '1' }),
   fab: () => { const f = document.getElementById('fab'); f.classList.toggle('open'); fxAudio(); },
@@ -4950,6 +4989,7 @@ setInterval(() => {
   }
   if (TEST && H) botTick();
   fxTimer(); fabSync(); xmasSync();
+  if (Date.now() - HB.t >= 1000) hbTick();
 }, 300);
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
@@ -4960,7 +5000,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
-  keepAwake();
+  keepAwake(); hbTick();
   if (P && !P.connected && !P.kicked) retryLater();
   if (H && H.peer && H.peer.disconnected && !H.peer.destroyed) try { H.peer.reconnect(); } catch (e) {}
 });

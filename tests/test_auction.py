@@ -62,8 +62,8 @@ async def main():
     await host.wait_for_timeout(31000)
     print('after timer phase:', 'Aggiudicato' in await pls[0].inner_text('#app'))
     for i in range(3):
-      await host.tap('[data-act=hg][data-a=next]'); await host.wait_for_timeout(200)
-      await host.tap('[data-act=hg][data-a=reveal]'); await host.wait_for_timeout(200)
+      await host.tap('[data-act=hg][data-a=next]'); await host.wait_for_timeout(400)
+      await host.tap('[data-act=hg][data-a=reveal]'); await host.wait_for_timeout(400)
     await host.tap('[data-act=hg][data-a=next]'); await host.wait_for_timeout(300)
     await pls[0].screenshot(path='a_over.png',full_page=True)
     ok('Aggiudicato a' in await pls[0].inner_text('#app') or True, '')
