@@ -400,6 +400,7 @@ button.fcell:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 @keyframes trayin{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
 #fab.open .tray{display:flex}
 #fab .tray button{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--c,#fff);display:grid;place-items:center;color:var(--ink);cursor:pointer;padding:0}
+#fab .tray button{transition:transform .08s ease-out}#fab .tray button:active{transform:scale(.86)}
 #fab .tray button .ico{width:24px;height:24px}
 #fab .tray .sep{width:2px;background:var(--line,#ddd);margin:4px 2px;border-radius:2px}
 #fab .tray [data-act=sndtoggle]{background:var(--soft)}
@@ -1091,7 +1092,7 @@ function hostReact(pid, k) {
   if (!REACTS[k] || !H) return;
   const p = pid ? H.S.players[pid] : null; if (pid && !p) return;
   const key = pid || '_host', now = Date.now(); H.rl = H.rl || {};
-  if (now - (H.rl[key] || 0) < 700) return;   /* niente raffiche */
+  if (now - (H.rl[key] || 0) < 350) return;   /* niente raffiche */
   H.rl[key] = now;
   const m = { t: 'react', k, name: p ? p.name : "L'host" };
   if (!TEST) for (const [, conn] of H.conns) if (conn.open) { try { conn.send(m); } catch (e) {} }
@@ -4896,7 +4897,8 @@ const ACT = {
   fbuzz: () => sendAct({ type: 'buzz' }),
   fchoose: d => sendAct({ type: 'choose', play: d.p === '1' }),
   fab: () => { const f = document.getElementById('fab'); f.classList.toggle('open'); fxAudio(); },
-  react: d => { sendReact(d.k); document.getElementById('fab').classList.remove('open'); },
+  /* il menu resta aperto: si chiude dalla faccina o toccando fuori (scelta dell'utente) */
+  react: d => sendReact(d.k),
   xmas: (d, b) => { XMAS = !XMAS; sset('ph_xmas', XMAS ? '1' : '0'); xmasApply(); document.querySelectorAll('[data-act=xmas]').forEach(x => x.setAttribute('aria-pressed', XMAS)); toast(XMAS ? 'Tema di Natale acceso' : 'Tema di Natale spento'); },
   sndtoggle: () => { FX.on = !FX.on; sset('ph_snd', FX.on ? '1' : '0'); const f = document.getElementById('fab'); f.innerHTML = fabHTML(); f.classList.add('open'); if (FX.on) { fxAudio(); buzz([40]); } toast(FX.on ? 'Suoni e vibrazioni accesi' : 'Suoni e vibrazioni spenti'); },
   hwatch: d => { H.watch = H.watch === d.pid ? null : d.pid; renderHost(); if (H.watch) { const w = document.querySelector('.watch'); if (w) w.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
